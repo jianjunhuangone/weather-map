@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "name": "map-cloud-weather-data",
+  "createdAt": "2026-08-08T00:00:00Z",
+  "regions": "/weather-data/regions.json",
+  "fallback": {
+    "strategy": "region-then-global",
+    "templateFile": "latest.json",
+    "variables": ["wind", "temperature", "rain", "clouds", "pressure"],
+    "models": ["gfs"],
+    "levels": ["surface"],
+    "scopes": ["cn_jiangxi_nanchang", "cn_fujian_fuzhou", "jp_kanto_tokyo", "global"]
+  }
+}

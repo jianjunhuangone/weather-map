@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "regionKey": "global",
+    "provider": "GlobalStaticFallback",
+    "model": "gfs",
+    "variable": "rain",
+    "level": "surface",
+    "run": "2026-08-08T00:00:00Z",
+    "forecastTime": "2026-08-08T00:00:00Z",
+    "unit": "mm/h",
+    "nx": 4,
+    "ny": 3,
+    "west": -180,
+    "east": 180,
+    "south": -90,
+    "north": 90,
+    "resolution": 90,
+    "createdAt": "2026-08-08T00:00:00Z",
+    "expiresAt": "2099-01-01T00:00:00Z",
+    "noData": -9999
+  },
+  "data": [0.0, 0.2, 0.4, 0.1, 0.8, 1.4, 0.6, 0.2, 0.1, 0.3, 0.5, 0.2]
+}

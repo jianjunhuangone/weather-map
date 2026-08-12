@@ -1,0 +1,29 @@
+[
+  {
+    "regionKey": "cn_jiangxi_nanchang",
+    "name": "Nanchang",
+    "country": "CN",
+    "province": "Jiangxi",
+    "bbox": [115.27, 28.1, 116.58, 29.11],
+    "lat": 28.682,
+    "lon": 115.858
+  },
+  {
+    "regionKey": "cn_fujian_fuzhou",
+    "name": "Fuzhou",
+    "country": "CN",
+    "province": "Fujian",
+    "bbox": [118.08, 25.15, 120.31, 26.49],
+    "lat": 26.0745,
+    "lon": 119.2965
+  },
+  {
+    "regionKey": "jp_kanto_tokyo",
+    "name": "Tokyo",
+    "country": "JP",
+    "province": "Kanto",
+    "bbox": [138.94, 35.31, 140.88, 36.2],
+    "lat": 35.6762,
+    "lon": 139.6503
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "regionKey": "global",
+    "provider": "GlobalStaticFallback",
+    "model": "gfs",
+    "variable": "clouds",
+    "level": "surface",
+    "run": "2026-08-08T00:00:00Z",
+    "forecastTime": "2026-08-08T00:00:00Z",
+    "unit": "%",
+    "nx": 4,
+    "ny": 3,
+    "west": -180,
+    "east": 180,
+    "south": -90,
+    "north": 90,
+    "resolution": 90,
+    "createdAt": "2026-08-08T00:00:00Z",
+    "expiresAt": "2099-01-01T00:00:00Z",
+    "noData": -9999
+  },
+  "data": [72, 65, 58, 61, 42, 55, 70, 46, 35, 44, 52, 39]
+}

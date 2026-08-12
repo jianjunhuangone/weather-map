@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "regionKey": "cn_jiangxi_nanchang",
+    "provider": "RegionStaticFallback",
+    "model": "gfs",
+    "variable": "clouds",
+    "level": "surface",
+    "run": "2026-08-08T00:00:00Z",
+    "forecastTime": "2026-08-08T00:00:00Z",
+    "unit": "%",
+    "nx": 4,
+    "ny": 3,
+    "west": 115.27,
+    "east": 116.58,
+    "south": 28.1,
+    "north": 29.11,
+    "resolution": 0.25,
+    "createdAt": "2026-08-08T00:00:00Z",
+    "expiresAt": "2099-01-01T00:00:00Z",
+    "noData": -9999
+  },
+  "data": [48, 52, 57, 61, 42, 49, 55, 63, 36, 44, 51, 58]
+}

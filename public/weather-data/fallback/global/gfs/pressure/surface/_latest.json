@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "regionKey": "global",
+    "provider": "Static Fallback",
+    "model": "gfs",
+    "variable": "pressure",
+    "level": "surface",
+    "run": "2026-08-08T00:00:00Z",
+    "forecastTime": "2026-08-08T00:00:00Z",
+    "unit": "hPa",
+    "nx": 4,
+    "ny": 3,
+    "west": 70,
+    "east": 148,
+    "south": 8,
+    "north": 56,
+    "resolution": 1,
+    "createdAt": "2026-08-08T00:00:00Z",
+    "expiresAt": "2027-08-08T00:00:00Z",
+    "noData": -9999
+  },
+  "data": [1000, 1004, 1008, 1012, 998, 1002, 1009, 1016, 996, 1001, 1006, 1014]
+}
+
