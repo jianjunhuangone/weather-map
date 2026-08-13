@@ -14,6 +14,7 @@ import type {
   SampledWeatherValue,
   ScreenPoint,
   WeatherGrid,
+  WeatherGridMeta,
   WeatherMapClick,
   WeatherTimeline,
 } from '../types/weather'
@@ -61,7 +62,7 @@ export const useWeatherStore = defineStore('weather', {
     },
     bindSettings(settings: ReturnType<typeof useSettingsStore>) {
       watch(
-        () => [settings.activeGridLayer, settings.resolvedModel, settings.resolvedLevel, this.forecastTime],
+        () => [settings.activeGridLayer, settings.resolvedModel, settings.activeGridLevel, this.forecastTime],
         () => {
           void this.loadActiveGrid()
         },
@@ -76,6 +77,7 @@ export const useWeatherStore = defineStore('weather', {
     async loadActiveGrid() {
       const settings = useSettingsStore()
       const activeLayer = settings.resolvedActiveLayer
+      const activeGridLevel = settings.activeGridLevel
       const requestId = this.gridRequestId + 1
       this.gridRequestId = requestId
       this.sample = null
@@ -93,11 +95,12 @@ export const useWeatherStore = defineStore('weather', {
           regionKey: WEATHER_GRID_REGION_KEY,
           model: settings.resolvedModel,
           variable: activeLayer,
-          level: settings.resolvedLevel,
+          level: activeGridLevel,
           forecastTime: this.forecastTime,
         })
         if (requestId !== this.gridRequestId) return
         this.currentGrid = grid
+        this.error = getGridStatusMessage(grid)
       } catch (error) {
         if (requestId !== this.gridRequestId) return
         this.error = error instanceof Error ? error.message : '天气数据暂时不可用'
@@ -156,7 +159,7 @@ export const useWeatherStore = defineStore('weather', {
         isGridWeatherVariable(activeLayer) &&
         this.currentGrid.meta.variable === activeLayer &&
         this.currentGrid.meta.model === settings.resolvedModel &&
-        this.currentGrid.meta.level === settings.resolvedLevel &&
+        this.currentGrid.meta.level === settings.activeGridLevel &&
         this.currentGrid.meta.forecastTime === this.forecastTime
       ) {
         this.sample = sampleGrid(this.currentGrid, payload.lng, payload.lat)
@@ -292,6 +295,26 @@ function hasTrustedPointTemperature(point: PointWeather): boolean {
   if (point.dataSource === 'forecast-api') return true
 
   return point.isSynthetic === false && point.dataSource !== 'synthetic' && point.dataSource !== 'unavailable'
+}
+
+function getGridStatusMessage(grid: WeatherGrid): string {
+  if (grid.meta.variable !== 'waves') return ''
+  if (grid.meta.dataSource === 'fallback' || grid.meta.dataSource === 'static-fallback') return '海浪数据为备用预报'
+  if (grid.meta.dataSource === 'unavailable' || !hasAnyGridValue(grid)) return '暂无海浪数据'
+  return ''
+}
+
+function hasAnyGridValue(grid: WeatherGrid): boolean {
+  if ('data' in grid) return hasAnySeriesValue(grid.data, grid.meta)
+  return hasAnySeriesValue(grid.u, grid.meta) && hasAnySeriesValue(grid.v, grid.meta)
+}
+
+function hasAnySeriesValue(values: ArrayLike<number>, meta: WeatherGridMeta): boolean {
+  for (let index = 0; index < values.length; index += 1) {
+    const value = values[index]
+    if (Number.isFinite(value) && value !== meta.noData) return true
+  }
+  return false
 }
 
 function publishRasterOverlayMeta(layer: RasterWeatherLayerId, meta: RasterOverlayMeta): void {

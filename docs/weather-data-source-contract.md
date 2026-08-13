@@ -124,9 +124,9 @@ Merge strategy is `dedupe-first-valid`: tile coordinates are derived from each t
 - Hourly fields: `wave_height`, `wave_direction`, `wave_period`
 - Options: `timezone=auto`, `cell_selection=sea`, no API key for non-commercial public use
 
-The Marine grid provider returns `WeatherGrid` scalar data with `meta.variable = 'waves'`, `unit = 'm'`, `provider = 'Open-Meteo Marine Wave Forecast'`, `dataSource = 'forecast-api'`, and `isSynthetic = false` only when at least one unmasked sea cell has valid `wave_height`. Missing land/sea cells remain `meta.noData`; if no valid wave height exists, the provider rejects the response so `WeatherDataManager` can fall back to static JSON or an all-`noData` unavailable grid.
+The Marine grid provider returns `WeatherGrid` scalar data with `meta.variable = 'waves'`, `unit = 'm'`, `provider = 'Open-Meteo Marine Wave Forecast'`, `dataSource = 'forecast-api'`, and `isSynthetic = false` only when at least one unmasked sea cell has valid `wave_height`. Missing land/sea cells remain `meta.noData`; if no valid wave height exists, the provider rejects the response so `WeatherDataManager` can fall back.
 
-`waves` must not use the generic `SyntheticGridProvider`. When Marine API and static JSON are unavailable, `WeatherDataManager` returns provider `Open-Meteo Marine Wave Forecast unavailable`, `dataSource = 'unavailable'`, `isSynthetic = false`, and every value equals `meta.noData`. UI should display this as no marine wave data rather than a zero or synthetic wave height.
+`waves` must not use the generic `SyntheticGridProvider`. When Marine API is unavailable, `WeatherDataManager` first tries the global static marine fallback at `public/weather-data/fallback/global/gfs/waves/surface/latest.json`. That grid is visible over global oceans, keeps land cells as `meta.noData`, uses `unit = 'm'`, and is labeled `dataSource = 'static-fallback'`, `isSynthetic = false`, so UI can show it as a non-realtime fallback rather than live forecast. When Marine API and static JSON are both unavailable, `WeatherDataManager` returns provider `Open-Meteo Marine Wave Forecast unavailable`, `dataSource = 'unavailable'`, `isSynthetic = false`, and every value equals `meta.noData`.
 
 ## Recommended UI copy
 

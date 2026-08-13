@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildMarineForecastUrl,
   buildMarineGridForecastUrl,
+  GLOBAL_MARINE_GRID_SHAPE,
+  isLikelyLand,
+  MARINE_NO_DATA,
   normalizeMarineWaveForecast,
   OpenMeteoMarineProvider,
   type OpenMeteoMarineGridRequest,
@@ -155,6 +158,26 @@ describe('OpenMeteoMarineProvider waves preparation', () => {
     expect(sampleGrid(grid, 108, 42.5)).toBe(grid.meta.noData)
     expect(sampleGrid(grid, 12, 42.5)).toBe(grid.meta.noData)
     expect(sampleGrid(grid, -156, 0)).toBeCloseTo(2.15)
+  })
+
+  it('keeps typical ocean wave cells valid while masking land cells as noData', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse(createMarineGridResponses(GLOBAL_MARINE_GRID_SHAPE.nx * GLOBAL_MARINE_GRID_SHAPE.ny))),
+    )
+
+    const grid = await new OpenMeteoMarineProvider().getGrid(marineGridRequest())
+
+    expect(sampleGrid(grid, 132, 18)).toBeGreaterThan(0)
+    expect(sampleGrid(grid, 156, -40)).toBeGreaterThan(0)
+    expect(sampleGrid(grid, -156, 40)).toBeGreaterThan(0)
+    expect(sampleGrid(grid, 116, 40)).toBe(MARINE_NO_DATA)
+    expect(sampleGrid(grid, 104, 31)).toBe(MARINE_NO_DATA)
+    expect(isLikelyLand(18, 132)).toBe(false)
+    expect(isLikelyLand(-40, 156)).toBe(false)
+    expect(isLikelyLand(40, -156)).toBe(false)
+    expect(isLikelyLand(40, 116)).toBe(true)
+    expect(isLikelyLand(31, 104)).toBe(true)
   })
 
   it('rejects marine grid responses when all wave_height values are missing', async () => {

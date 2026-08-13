@@ -78,7 +78,14 @@ export const PERFORMANCE_LEVELS = ['auto', 'low', 'medium', 'high', 'ultra'] as 
 
 export type PerformanceLevel = (typeof PERFORMANCE_LEVELS)[number]
 
-export type WeatherDataSource = 'forecast-api' | 'raster-api' | 'static-fallback' | 'runtime-cache' | 'synthetic' | 'unavailable'
+export type WeatherDataSource =
+  | 'forecast-api'
+  | 'raster-api'
+  | 'fallback'
+  | 'static-fallback'
+  | 'runtime-cache'
+  | 'synthetic'
+  | 'unavailable'
 
 export type PointWeatherTrendPeriod = 'morning' | 'noon' | 'evening'
 
@@ -459,6 +466,10 @@ export interface SampledWeatherValue {
   lon: number
   /** Machine-readable context for the active overlay grid that produced this picker sample. */
   gridContext?: WeatherValueContext
+  /** Source quality inherited from the active overlay grid. Fallback waves remain displayable but are not live data. */
+  dataSource?: WeatherDataSource
+  /** True only for generated emergency/demo samples. UI should not present it as live forecast data. */
+  isSynthetic?: boolean
 }
 
 export interface ScreenPoint {

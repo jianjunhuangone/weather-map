@@ -95,6 +95,25 @@ describe('sampleGrid', () => {
     expect(sampleGrid(grid, 102.7, 22.7)?.formatted).toBe('1.9 m')
   })
 
+  it('samples fallback waves when ocean cells contain valid wave_height values', () => {
+    const grid: ExtendedScalarWeatherGrid = {
+      meta: {
+        ...baseMeta,
+        provider: 'MarineFallback',
+        variable: 'waves',
+        unit: 'm',
+        dataSource: 'static-fallback',
+      },
+      data: [0.4, 1.0, 1.8, 3.2],
+    }
+
+    const sample = sampleGrid(grid, 101, 21)
+
+    expect(sample?.label).toBe('\u6d6a\u9ad8')
+    expect(sample?.value).toBeCloseTo(1.6)
+    expect(sample?.formatted).toBe('1.6 m')
+  })
+
   it('samples temperature from the raw Celsius grid value with overlay context', () => {
     const grid: ScalarWeatherGrid = {
       meta: {

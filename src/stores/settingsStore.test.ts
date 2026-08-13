@@ -73,7 +73,22 @@ describe('settings store layer contracts', () => {
     expect(store.activeGridLayer).toBe('waves')
     expect(store.activeRasterLayer).toBeNull()
     expect(store.activeLayerLabel).toBe('\u6d6a\u9ad8')
-    expect(store.activeOpacity).toBe(0.6)
+    expect(store.activeOpacity).toBe(0.72)
+    expect(store.activeGridLevel).toBe('surface')
+    expect(store.activeLevelLabel).toBe('\u5730\u9762')
+  })
+
+  it('keeps marine waves on the surface contract even when the generic level selector is aloft', () => {
+    const store = useSettingsStore()
+
+    store.setLevel('850')
+    store.setActiveLayer('waves')
+
+    expect(store.resolvedLevel).toBe('850')
+    expect(store.levelLabel).toBe('850 hPa')
+    expect(store.activeGridLayer).toBe('waves')
+    expect(store.activeGridLevel).toBe('surface')
+    expect(store.activeLevelLabel).toBe('\u5730\u9762')
   })
 
   it('keeps pressure selectable as a runtime grid layer for pressure color bands and isolines', () => {

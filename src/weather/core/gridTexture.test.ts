@@ -87,4 +87,30 @@ describe('weather grid texture encoding', () => {
     expect(weatherFieldFragmentShader).toContain('sampleColor.a < 0.5')
     expect(weatherFieldFragmentShader).toContain('highByte * 256.0')
   })
+
+  it('encodes fallback waves as visible ocean pixels while keeping land noData transparent', () => {
+    const wavesGrid: ScalarWeatherGrid = {
+      meta: {
+        ...grid.meta,
+        variable: 'waves',
+        unit: 'm',
+        dataSource: 'static-fallback',
+        nx: 3,
+        ny: 2,
+        west: 120,
+        east: 126,
+        south: 10,
+        north: 14,
+      },
+      data: [0.18, 0.8, -9999, 1.4, 2.8, -9999],
+    }
+
+    const encoded = encodeWeatherTextureValues(wavesGrid.data, wavesGrid.meta)
+    const pixel = (index: number) => Array.from(encoded.slice(index * 4, index * 4 + 4))
+
+    expect(pixel(0)[3]).toBe(255)
+    expect(pixel(1)[3]).toBe(255)
+    expect(pixel(2)[3]).toBe(0)
+    expect(pixel(4)[2]).toBeGreaterThan(pixel(0)[2])
+  })
 })

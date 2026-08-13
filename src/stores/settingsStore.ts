@@ -38,7 +38,7 @@ const DEFAULT_OPACITY: Record<WeatherLayerId, number> = {
   rain: 0.58,
   clouds: 0.5,
   pressure: 0.48,
-  waves: 0.6,
+  waves: 0.72,
   radar: 0.72,
   satellite: 0.68,
 }
@@ -86,6 +86,12 @@ export const useSettingsStore = defineStore('settings', {
     },
     levelLabel(): string {
       return LEVEL_LABELS[this.resolvedLevel]
+    },
+    activeGridLevel(): WeatherLevel {
+      return this.activeGridLayer === 'waves' ? 'surface' : this.resolvedLevel
+    },
+    activeLevelLabel(): string {
+      return LEVEL_LABELS[this.activeGridLevel]
     },
     performanceLevelLabel(): string {
       return PERFORMANCE_LEVEL_LABELS[this.resolvedPerformanceLevel]

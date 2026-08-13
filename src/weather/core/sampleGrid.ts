@@ -53,6 +53,8 @@ export function sampleGrid(grid: SampleableWeatherGrid, lon: number, lat: number
       level: meta.level,
       forecastTime: meta.forecastTime,
     },
+    dataSource: meta.dataSource,
+    isSynthetic: meta.isSynthetic,
   }
 }
 

@@ -36,7 +36,7 @@ const layerLabels: Partial<Record<SelectableLayerId, LayerMeta>> = {
   rain: { label: '降雨', unit: 'mm/h' },
   clouds: { label: '云量', unit: '%' },
   pressure: { label: '气压', unit: 'hPa' },
-  waves: { label: '波浪', unit: 'm', source: '公开海浪预报', time: '海面' },
+  waves: { label: '波浪', unit: 'm', source: '公开海浪预报/备用参考', time: '海面' },
   radar: { label: '雷达', unit: '公开瓦片', source: '公开降水雷达瓦片', time: '随瓦片更新' },
   satellite: { label: '卫星', unit: '公开瓦片', source: '近实时卫星云图瓦片', time: '随瓦片更新' },
 }
@@ -114,8 +114,8 @@ function updateOpacity(event: Event) {
     <div class="status-row" aria-label="当前图层状态">
       <span>{{ rasterLayer ? layerSourceLabel : selectedModelLabel }}</span>
       <span>{{ layerTimeLabel }}</span>
-      <span>{{ rasterLayer ? '无网格采样' : wavesLayer ? '实时需采样' : particleStatusLabel }}</span>
-      <span :class="{ active: isolinesRelevant && isolinesEnabled }">{{ rasterLayer ? '无等值线' : wavesLayer ? '备用不作实况' : isolineStatusLabel }}</span>
+      <span>{{ rasterLayer ? '无网格采样' : wavesLayer ? '浪高采样' : particleStatusLabel }}</span>
+      <span :class="{ active: isolinesRelevant && isolinesEnabled }">{{ rasterLayer ? '无等值线' : wavesLayer ? '可显示备用参考' : isolineStatusLabel }}</span>
     </div>
 
     <section v-if="!rasterLayer" class="setting-group settings-card" aria-label="模型预设">

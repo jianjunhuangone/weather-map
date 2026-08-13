@@ -91,7 +91,7 @@ describe('WeatherPicker', () => {
     expect(html).not.toContain('0.0 m')
   })
 
-  it('does not present synthetic waves fallback as real wave height', async () => {
+  it('labels synthetic waves fallback as backup reference without hiding finite values', async () => {
     const sample = {
       variable: 'waves',
       label: '波浪',
@@ -106,9 +106,29 @@ describe('WeatherPicker', () => {
 
     const html = await renderToString(createSSRApp(WeatherPicker, { sample }))
 
-    expect(html).toContain('暂无海浪数据')
-    expect(html).toContain('备用数据不作实况')
-    expect(html).not.toContain('1.5 m')
+    expect(html).toContain('1.5 m')
+    expect(html).toContain('备用海浪参考 · 非实时')
+    expect(html).not.toContain('暂无海浪数据')
+    expect(html).not.toContain('浪高 ·')
+  })
+
+  it('labels static fallback waves as backup reference', async () => {
+    const sample = {
+      variable: 'waves',
+      label: '波浪',
+      unit: 'm',
+      value: 2.1,
+      formatted: '2.1 m 浪高',
+      lat: 28.23,
+      lon: 115.86,
+      dataSource: 'static-fallback',
+    } satisfies WaveSample
+
+    const html = await renderToString(createSSRApp(WeatherPicker, { sample }))
+
+    expect(html).toContain('2.1 m')
+    expect(html).toContain('备用海浪参考 · 非实时')
+    expect(html).not.toContain('暂无海浪数据')
   })
 
   it('does not present unavailable waves fallback as real wave height', async () => {

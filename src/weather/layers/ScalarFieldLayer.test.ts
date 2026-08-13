@@ -6,13 +6,18 @@ const scalarFieldLayerSource = readFileSync(
   fileURLToPath(new URL('./ScalarFieldLayer.ts', import.meta.url)),
   'utf8',
 )
+const weatherFieldShaderSource = readFileSync(
+  fileURLToPath(new URL('../../shaders/weatherField.ts', import.meta.url)),
+  'utf8',
+)
 
 describe('ScalarFieldLayer waves rendering contract', () => {
   it('draws wave_height as explicit ripple particles without claiming a true direction field', () => {
     expect(scalarFieldLayerSource).toContain("particle.kind === 'wave-ripple'")
-    expect(scalarFieldLayerSource).toContain('waveFieldFragmentShader()')
-    expect(scalarFieldLayerSource).toContain('uRampId > 4.5')
-    expect(scalarFieldLayerSource).toContain('lowFade')
+    expect(scalarFieldLayerSource).toContain('fragmentShader: this.scalarVariable === \'waves\' ? waveFieldFragmentShader : weatherFieldFragmentShader')
+    expect(weatherFieldShaderSource).toContain('export const waveFieldFragmentShader')
+    expect(weatherFieldShaderSource).toContain('uRampId > 4.5')
+    expect(weatherFieldShaderSource).toContain('lowFade * (0.58 + 0.40')
     expect(scalarFieldLayerSource).toContain('quadraticCurveTo')
     expect(scalarFieldLayerSource).toContain('235, 252, 255')
     expect(scalarFieldLayerSource).not.toContain('waveDirection')

@@ -98,6 +98,45 @@ describe('LegendPanel', () => {
     expect(html).not.toContain('1.5 m 浪高')
   })
 
+  it('renders marine waves fallback samples while marking them as backup data', async () => {
+    const html = await renderToString(createSSRApp(LegendPanel, {
+      layer: 'waves',
+      sample: {
+        variable: 'waves',
+        label: '波浪',
+        unit: 'm',
+        value: 1.5,
+        formatted: '1.5 m 浪高',
+        lat: 28,
+        lon: 116,
+        dataSource: 'fallback',
+      },
+    }))
+
+    expect(html).toContain('1.5 m 备用参考')
+    expect(html).not.toContain('暂无海浪数据')
+  })
+
+  it('still hides unavailable waves values in the legend', async () => {
+    const html = await renderToString(createSSRApp(LegendPanel, {
+      layer: 'waves',
+      sample: {
+        variable: 'waves',
+        label: '波浪',
+        unit: 'm',
+        value: 1.5,
+        formatted: '1.5 m 浪高',
+        lat: 28,
+        lon: 116,
+        dataSource: 'unavailable',
+        unavailable: true,
+      },
+    }))
+
+    expect(html).toContain('暂无海浪数据')
+    expect(html).not.toContain('1.5 m')
+  })
+
   it('renders raster layers as public tiles without fake grid values', async () => {
     const html = await renderLegend('radar')
 

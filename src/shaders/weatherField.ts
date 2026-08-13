@@ -226,3 +226,27 @@ export const weatherFieldFragmentShader = `
     gl_FragColor = vec4(color.rgb, color.a * uOpacity * uLayerAlpha);
   }
 `
+
+export const waveFieldFragmentShader = weatherFieldFragmentShader.replace(
+  `    float pressureBands = fbm(vUv * vec2(10.0, 5.2));
+    float pressureTone = clamp(tone + (pressureBands - 0.5) * 0.10 + detail * 1.05, 0.0, 1.0);`,
+  `    if (uRampId > 4.5) {
+      float swell = fbm(vUv * vec2(14.0, 8.0) + vec2(uTime * 0.018, uTime * 0.010));
+      float chop = fbm(vUv * vec2(58.0, 32.0) + swell * 2.3 + vec2(-uTime * 0.020, uTime * 0.012));
+      float crest = smoothstep(0.50, 0.88, tone + (chop - 0.44) * 0.34 + detail * 1.55);
+      float lowFade = smoothstep(0.002, 0.045, absoluteT);
+      float waveTone = clamp(tone + (swell - 0.46) * 0.22 + (chop - 0.48) * 0.20 + crest * 0.24, 0.0, 1.0);
+      vec3 waves = blendRamp(waveTone,
+        vec3(0.00, 0.34, 0.48),
+        vec3(0.00, 0.68, 0.88),
+        vec3(0.10, 0.28, 0.92),
+        vec3(0.62, 0.12, 0.88),
+        vec3(0.98, 0.98, 0.92)
+      );
+      waves = screenBlend(waves, vec3(0.92, 1.0, 1.0), crest * 0.66);
+      return vec4(waves, lowFade * (0.58 + 0.40 * smoothstep(0.04, 0.78, waveTone)));
+    }
+
+    float pressureBands = fbm(vUv * vec2(10.0, 5.2));
+    float pressureTone = clamp(tone + (pressureBands - 0.5) * 0.10 + detail * 1.05, 0.0, 1.0);`,
+)

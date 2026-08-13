@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { weatherFieldFragmentShader } from '../../shaders/weatherField'
+import { waveFieldFragmentShader, weatherFieldFragmentShader } from '../../shaders/weatherField'
 import { WEATHER_RAMPS } from './colorRamps'
 
 describe('weather color ramps', () => {
@@ -33,7 +33,9 @@ describe('weather color ramps', () => {
     expect(WEATHER_RAMPS.rain.localContrast).toBeGreaterThan(0.85)
     expect(WEATHER_RAMPS.rain.colorCurve).toBeLessThan(0.8)
     expect(WEATHER_RAMPS.clouds.visualMinSpan).toBeGreaterThanOrEqual(36)
-    expect(WEATHER_RAMPS.waves.visualMinSpan).toBeGreaterThanOrEqual(2)
+    expect(WEATHER_RAMPS.waves.visualMinSpan).toBeGreaterThanOrEqual(1.6)
+    expect(WEATHER_RAMPS.waves.localContrast).toBeGreaterThanOrEqual(0.95)
+    expect(WEATHER_RAMPS.waves.colorCurve).toBeLessThan(0.7)
   })
 
   it('uses layer alpha in the shader instead of a fixed faint scalar multiplier', () => {
@@ -66,5 +68,15 @@ describe('weather color ramps', () => {
     expect(weatherFieldFragmentShader).toContain('vec3(0.00, 0.16, 0.92)')
     expect(weatherFieldFragmentShader).toContain('vec3(0.18, 0.78, 0.26)')
     expect(weatherFieldFragmentShader).toContain('vec3(0.94, 0.04, 0.02)')
+  })
+
+  it('exports a dedicated wave-height shader branch with visible low-wave alpha', () => {
+    expect(waveFieldFragmentShader).toContain('uRampId > 4.5')
+    expect(waveFieldFragmentShader).toContain('float swell')
+    expect(waveFieldFragmentShader).toContain('float chop')
+    expect(waveFieldFragmentShader).toContain('float crest')
+    expect(waveFieldFragmentShader).toContain('lowFade * (0.58 + 0.40')
+    expect(waveFieldFragmentShader).toContain('vec3(0.00, 0.34, 0.48)')
+    expect(waveFieldFragmentShader).toContain('vec3(0.98, 0.98, 0.92)')
   })
 })

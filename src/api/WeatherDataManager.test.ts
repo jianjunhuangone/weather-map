@@ -187,6 +187,40 @@ describe('WeatherDataManager interaction contract', () => {
     expect(validateWeatherGrid(grid, request).ok).toBe(true)
   })
 
+  it('falls back to a visible static global ocean waves grid when Marine API is unavailable', async () => {
+    const request = {
+      ...baseRequest,
+      variable: 'waves',
+      forecastTime: '2026-08-11T03:00:00.000Z',
+    } as GridRequest
+    const staticWaves = createStaticWavesFallback(request)
+    vi.stubGlobal('navigator', {})
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL) => {
+        const href = String(url)
+        if (href.includes('marine-api.open-meteo.com')) return jsonResponse({}, false, 503)
+        if (href.includes('/fallback/global/gfs/waves/surface/latest.json')) return jsonResponse(staticWaves)
+        return jsonResponse({}, false, 404)
+      }),
+    )
+
+    const grid = await WeatherDataManager.getWeatherData(request)
+
+    expect('data' in grid).toBe(true)
+    if (!('data' in grid)) throw new Error('Expected scalar grid')
+    expect(grid.meta.provider).toBe('GlobalStaticMarineWaveFallback')
+    expect(grid.meta.variable).toBe('waves')
+    expect(grid.meta.unit).toBe('m')
+    expect(grid.meta.dataSource).toBe('static-fallback')
+    expect(grid.meta.isSynthetic).toBe(false)
+    expect(sampleScalarGridForTest(grid, 18, 132)).toBeGreaterThan(0)
+    expect(sampleScalarGridForTest(grid, -40, 156)).toBeGreaterThan(0)
+    expect(sampleScalarGridForTest(grid, 0, 78)).toBeGreaterThan(0)
+    expect(sampleScalarGridForTest(grid, 40, 116)).toBe(grid.meta.noData)
+    expect(validateWeatherGrid(grid, request).ok).toBe(true)
+  })
+
   it.each([
     ['gfs', 'not official NOAA GFS ingest'],
     ['ecmwf', 'not official ECMWF ingest'],
@@ -1170,13 +1204,22 @@ function sampleScalarGridForTest(grid: WeatherGrid, lat: number, lon: number): n
   const y1 = clampForTest(y0 + 1, 0, meta.ny - 1)
   const tx = x - x0
   const ty = y - y0
-  const top = interpolateForTest(grid.data[y0 * meta.nx + x0], grid.data[y0 * meta.nx + x1], tx)
-  const bottom = interpolateForTest(grid.data[y1 * meta.nx + x0], grid.data[y1 * meta.nx + x1], tx)
-  return interpolateForTest(top, bottom, ty)
+  const top = interpolateValidForTest(grid.data[y0 * meta.nx + x0], grid.data[y0 * meta.nx + x1], tx, meta.noData)
+  const bottom = interpolateValidForTest(grid.data[y1 * meta.nx + x0], grid.data[y1 * meta.nx + x1], tx, meta.noData)
+  return interpolateValidForTest(top, bottom, ty, meta.noData)
 }
 
 function interpolateForTest(a: number, b: number, t: number): number {
   return a * (1 - t) + b * t
+}
+
+function interpolateValidForTest(a: number | undefined, b: number | undefined, t: number, noData: number): number {
+  const aValid = Number.isFinite(a) && a !== noData
+  const bValid = Number.isFinite(b) && b !== noData
+  if (!aValid && !bValid) return noData
+  if (!aValid) return b as number
+  if (!bValid) return a as number
+  return interpolateForTest(a as number, b as number, t)
 }
 
 function clampForTest(value: number, min: number, max: number): number {
@@ -1201,6 +1244,45 @@ function createMarineGridResponses(count: number) {
       },
     }
   })
+}
+
+function createStaticWavesFallback(request: GridRequest): WeatherGrid {
+  return {
+    meta: {
+      schemaVersion: '1.0',
+      regionKey: 'global',
+      provider: 'GlobalStaticMarineWaveFallback',
+      model: request.model,
+      variable: request.variable,
+      level: request.level,
+      run: '2026-08-11T00:00:00.000Z',
+      forecastTime: request.forecastTime,
+      unit: 'm',
+      nx: 16,
+      ny: 9,
+      west: -180,
+      east: 180,
+      south: -85,
+      north: 85,
+      resolution: 24,
+      createdAt: '2026-08-11T00:00:00.000Z',
+      expiresAt: '2099-01-01T00:00:00.000Z',
+      noData: -9999,
+      dataSource: 'static-fallback',
+      isSynthetic: false,
+    },
+    data: [
+      -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999,
+      2.6, 2.4, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, 2.1, 2.3,
+      2.8, 2.5, -9999, -9999, -9999, -9999, 2.2, 1.9, -9999, -9999, -9999, -9999, -9999, -9999, 2.6, 2.9,
+      1.8, 1.7, 1.5, -9999, -9999, -9999, 1.4, 1.2, -9999, -9999, -9999, -9999, -9999, -9999, 2.1, 2.0,
+      1.5, 1.4, 1.3, 1.2, 1.1, -9999, -9999, 1.1, -9999, -9999, 1.3, 1.5, -9999, 1.8, 2.0, 1.6,
+      2.0, 2.1, 1.8, 1.5, 1.3, -9999, -9999, -9999, -9999, 1.4, 1.6, 1.7, -9999, -9999, 2.4, 2.2,
+      3.0, 3.2, 2.8, 2.5, 2.3, -9999, -9999, 2.1, 2.4, 2.6, 2.7, 2.8, -9999, -9999, 3.4, 3.1,
+      -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999,
+      -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999,
+    ],
+  }
 }
 
 function countRequestedCoordinates(url: string): number {

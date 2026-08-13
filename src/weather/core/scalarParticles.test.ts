@@ -92,4 +92,15 @@ describe('scalar particle strategies', () => {
     expect(particles.every((particle) => particle.kind === 'wave-ripple')).toBe(true)
     expect(particles.every((particle) => particle.value > 0)).toBe(true)
   })
+
+  it('creates visible fallback wave ripples from valid ocean wave_height values only', () => {
+    const fallbackGrid = scalarGrid('waves', [0.12, 0.35, -9999, 0.8, 1.6, 2.4, -9999, 0.2, 3.1, 4.2, -9999, 0.5])
+    fallbackGrid.meta.dataSource = 'static-fallback'
+
+    const particles = createScalarParticles(fallbackGrid, 12)
+
+    expect(particles.length).toBeGreaterThan(0)
+    expect(particles.every((particle) => particle.kind === 'wave-ripple')).toBe(true)
+    expect(particles.every((particle) => particle.value !== fallbackGrid.meta.noData)).toBe(true)
+  })
 })

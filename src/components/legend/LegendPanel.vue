@@ -156,6 +156,7 @@ const sampleText = computed(() => {
   if (isRasterLayer.value) return rasterLegend.value.status
   if (props.layer === 'waves') {
     if (!props.sample || props.sample.variable !== 'waves' || isUnavailableWaveSample(props.sample)) return '暂无海浪数据'
+    if (isFallbackWaveSample(props.sample)) return `${props.sample.value.toFixed(1)} m 备用参考`
     return `${props.sample.value.toFixed(1)} m 浪高`
   }
   if (!props.sample || props.sample.variable !== props.layer) return '暂无数值'
@@ -169,8 +170,12 @@ function isUnavailableWaveSample(sample: LayerSample): boolean {
     sample.unavailable === true ||
     sample.dataSource === 'synthetic' ||
     sample.dataSource === 'unavailable' ||
-    /synthetic|unavailable|fallback|备用|暂无|noData/i.test(sample.formatted)
+    /unavailable|暂无|noData/i.test(sample.formatted)
   )
+}
+
+function isFallbackWaveSample(sample: LayerSample): boolean {
+  return sample.dataSource === 'fallback' || sample.dataSource === 'static-fallback' || /fallback/i.test(sample.formatted)
 }
 </script>
 

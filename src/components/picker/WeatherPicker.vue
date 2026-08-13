@@ -25,6 +25,7 @@ const coordinates = computed(() => `${props.sample.lat.toFixed(2)}, ${props.samp
 const isTileSample = computed(() => props.sample.unit === 'tile' || props.sample.formatted.includes('瓦片图层'))
 const isWaveSample = computed(() => props.sample.variable === 'waves')
 const waveUnavailable = computed(() => isWaveSample.value && isUnavailableWaveSample(props.sample))
+const waveFallback = computed(() => isWaveSample.value && !waveUnavailable.value && isFallbackWaveSample(props.sample))
 const readoutText = computed(() => {
   if (isTileSample.value) return '瓦片图层'
   if (waveUnavailable.value) return '暂无海浪数据'
@@ -33,7 +34,8 @@ const readoutText = computed(() => {
 })
 const layerSourceLabel = computed(() => {
   if (isTileSample.value) return '无网格采样'
-  if (waveUnavailable.value) return waveUnavailableReason(props.sample)
+  if (waveUnavailable.value) return waveUnavailableReason()
+  if (waveFallback.value) return '备用海浪参考 · 非实时'
   if (isWaveSample.value) return '浪高'
   return `${props.sample.label}色场`
 })
@@ -75,18 +77,22 @@ function clamp(value: number, min: number, max: number): number {
 function isUnavailableWaveSample(sample: LayerSample): boolean {
   return (
     !Number.isFinite(sample.value) ||
-    sample.isSynthetic === true ||
     sample.unavailable === true ||
-    sample.dataSource === 'synthetic' ||
     sample.dataSource === 'unavailable' ||
-    /synthetic|unavailable|fallback|备用|暂无|noData/i.test(sample.formatted)
+    /unavailable|暂无|noData/i.test(sample.formatted)
   )
 }
 
-function waveUnavailableReason(sample: LayerSample): string {
-  if (sample.isSynthetic || sample.dataSource === 'synthetic' || /synthetic|fallback|备用/i.test(sample.formatted)) {
-    return '备用数据不作实况'
-  }
+function isFallbackWaveSample(sample: LayerSample): boolean {
+  return (
+    sample.isSynthetic === true ||
+    sample.dataSource === 'synthetic' ||
+    sample.dataSource === 'static-fallback' ||
+    /synthetic|fallback|备用/i.test(sample.formatted)
+  )
+}
+
+function waveUnavailableReason(): string {
   return '暂无实时海浪数据'
 }
 </script>

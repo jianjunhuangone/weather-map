@@ -634,6 +634,14 @@ function locateUser(): void {
   opacity: 0.88;
 }
 
+.weather-map--waves .weather-canvas {
+  opacity: 0.86;
+}
+
+.weather-map--waves .particle-canvas {
+  opacity: 0.92;
+}
+
 .weather-map--rain {
   background: #5a5d5f;
 }

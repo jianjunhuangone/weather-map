@@ -74,6 +74,24 @@ function scalarGrid(overrides: Partial<WeatherGrid['meta']>, data: number[] = [7
   }
 }
 
+function wavesGrid(overrides: Partial<WeatherGrid['meta']> = {}, data: number[] = [1.2, 1.8, 2.4, 2.9]): WeatherGrid {
+  return scalarGrid({
+    variable: 'waves',
+    level: 'surface',
+    unit: 'm',
+    provider: 'Open-Meteo Marine Wave Forecast',
+    regionKey: 'global',
+    west: 118,
+    east: 120,
+    south: 25,
+    north: 27,
+    nx: 2,
+    ny: 2,
+    dataSource: 'forecast-api',
+    ...overrides,
+  }, data)
+}
+
 function pointWeather(region: Region, overrides: Partial<PointWeather> = {}): PointWeather {
   return {
     regionKey: region.regionKey,
@@ -160,6 +178,59 @@ describe('weather store region glue', () => {
       }),
     )
     expect(store.currentGrid).toEqual(grid)
+  })
+
+  it('requests waves as a visible surface marine grid even when the generic level is aloft', async () => {
+    const settings = useSettingsStore()
+    const store = useWeatherStore()
+    settings.setLevel('850')
+    settings.setActiveLayer('waves')
+    vi.mocked(WeatherDataManager.getWeatherData).mockResolvedValueOnce(wavesGrid())
+
+    await store.loadActiveGrid()
+
+    expect(WeatherDataManager.getWeatherData).toHaveBeenCalledWith(
+      expect.objectContaining({
+        regionKey: 'global',
+        variable: 'waves',
+        model: 'gfs',
+        level: 'surface',
+      }),
+    )
+    expect(store.currentGrid?.meta.variable).toBe('waves')
+    expect(store.currentGrid?.meta.level).toBe('surface')
+    expect(store.error).toBe('')
+  })
+
+  it('marks waves fallback as displayable instead of hiding it as unavailable', async () => {
+    const settings = useSettingsStore()
+    const store = useWeatherStore()
+    settings.setActiveLayer('waves')
+    vi.mocked(WeatherDataManager.getWeatherData).mockResolvedValueOnce(
+      wavesGrid({ provider: 'Marine fallback wave forecast', dataSource: 'fallback' }),
+    )
+
+    await store.loadActiveGrid()
+
+    expect(store.currentGrid?.meta.dataSource).toBe('fallback')
+    expect(store.error).toBe('海浪数据为备用预报')
+  })
+
+  it('surfaces unavailable waves grids as no data instead of failing silently', async () => {
+    const settings = useSettingsStore()
+    const store = useWeatherStore()
+    settings.setActiveLayer('waves')
+    vi.mocked(WeatherDataManager.getWeatherData).mockResolvedValueOnce(
+      wavesGrid({
+        provider: 'Open-Meteo Marine Wave Forecast unavailable',
+        dataSource: 'unavailable',
+      }, [-9999, -9999, -9999, -9999]),
+    )
+
+    await store.loadActiveGrid()
+
+    expect(store.currentGrid?.meta.variable).toBe('waves')
+    expect(store.error).toBe('暂无海浪数据')
   })
 
   it('ignores late grid responses so picker sampling cannot use an older temperature time', async () => {
@@ -506,6 +577,35 @@ describe('weather store region glue', () => {
         forecastTime: '2026-08-08T12:00:00Z',
       },
     })
+  })
+
+  it('samples waves from the surface marine grid after an aloft level was selected', async () => {
+    const settings = useSettingsStore()
+    const store = useWeatherStore()
+    settings.setLevel('500')
+    settings.setActiveLayer('waves')
+    store.regions = [nanchang, fuzhou]
+    store.region = fuzhou
+    store.forecastTime = '2026-08-08T12:00:00Z'
+    store.currentGrid = wavesGrid({
+      model: 'gfs',
+      forecastTime: '2026-08-08T12:00:00Z',
+      dataSource: 'fallback',
+    })
+    vi.mocked(WeatherDataManager.getPointWeather).mockResolvedValueOnce(pointWeather(fuzhou))
+
+    await store.inspectPoint({ lng: 119, lat: 26, x: 100, y: 120 })
+
+    expect(store.sample).toMatchObject({
+      variable: 'waves',
+      unit: 'm',
+      dataSource: 'fallback',
+      gridContext: expect.objectContaining({
+        variable: 'waves',
+        level: 'surface',
+      }),
+    })
+    expect(store.pointDetail?.temperature).toBe(28)
   })
 
   it('keeps point weather inspection working for satellite raster tiles without grid sampling', async () => {

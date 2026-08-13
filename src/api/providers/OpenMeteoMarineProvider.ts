@@ -58,9 +58,9 @@ interface OpenMeteoMarineResponse {
 const MARINE_API_URL = 'https://marine-api.open-meteo.com/v1/marine'
 const MARINE_HOURLY_FIELDS = 'wave_height,wave_direction,wave_period'
 const OPEN_METEO_MARINE_DOCS = 'https://open-meteo.com/en/docs/marine-weather-api'
-const GLOBAL_MARINE_GRID_SHAPE = { nx: 16, ny: 9 }
+export const GLOBAL_MARINE_GRID_SHAPE = { nx: 16, ny: 9 }
 const GLOBAL_MARINE_BOUNDS = { west: -180, east: 180, south: -85, north: 85 }
-const MARINE_NO_DATA = -9999
+export const MARINE_NO_DATA = -9999
 
 export type OpenMeteoMarineGridRequest = Omit<GridRequest, 'variable'> & { variable: 'waves' }
 
@@ -247,13 +247,15 @@ interface LandMaskBox {
 }
 
 const LAND_MASK_BOXES: LandMaskBox[] = [
-  { west: -170, east: -50, south: 15, north: 72 },
+  { west: -168, east: -130, south: 52, north: 72 },
+  { west: -130, east: -52, south: 24, north: 72 },
+  { west: -118, east: -77, south: 7, north: 25 },
   { west: -82, east: -34, south: -56, north: 13 },
   { west: -18, east: 52, south: -35, north: 37 },
-  { west: -10, east: 45, south: 36, north: 72 },
+  { west: -10, east: 60, south: 36, north: 72 },
   { west: 45, east: 100, south: 5, north: 55 },
   { west: 100, east: 124, south: 18, north: 54 },
-  { west: 110, east: 150, south: 45, north: 75 },
+  { west: 120, east: 180, south: 50, north: 75 },
   { west: 129, east: 146, south: 30, north: 46 },
   { west: 95, east: 110, south: -10, north: 25 },
   { west: 112, east: 154, south: -44, north: -10 },

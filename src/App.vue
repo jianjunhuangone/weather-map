@@ -22,7 +22,7 @@ const rasterOverlay = computed(() =>
 const mapStatus = computed(() => {
   if (weather.loading) return '\u6b63\u5728\u52a0\u8f7d\u5929\u6c14\u56fe\u5c42'
   if (weather.error) return weather.error
-  return `${settings.activeLayerLabel} \u00b7 ${settings.resolvedModel.toUpperCase()} \u00b7 ${settings.levelLabel}`
+  return `${settings.activeLayerLabel} \u00b7 ${settings.resolvedModel.toUpperCase()} \u00b7 ${settings.activeLevelLabel}`
 })
 
 const inspectionPoint = computed(() => {

@@ -7,7 +7,7 @@ import type {
   WeatherGridMeta,
   WeatherVariable,
 } from '../../types/weather'
-import { weatherFieldFragmentShader, weatherFieldVertexShader } from '../../shaders/weatherField'
+import { waveFieldFragmentShader, weatherFieldFragmentShader, weatherFieldVertexShader } from '../../shaders/weatherField'
 import { cssDistanceToCanvasPixels, getCanvasScale } from '../core/canvasCoordinates'
 import { WEATHER_RAMPS } from '../core/colorRamps'
 import { createScalarDataTexture } from '../core/gridTexture'
@@ -206,7 +206,7 @@ export class ScalarFieldLayer extends BaseWeatherLayer {
       depthWrite: false,
       side: THREE.DoubleSide,
       vertexShader: weatherFieldVertexShader,
-      fragmentShader: this.scalarVariable === 'waves' ? waveFieldFragmentShader() : weatherFieldFragmentShader,
+      fragmentShader: this.scalarVariable === 'waves' ? waveFieldFragmentShader : weatherFieldFragmentShader,
       uniforms: {
         uGrid: { value: null },
         uOpacity: { value: this.opacity },
@@ -445,31 +445,6 @@ export class ScalarFieldLayer extends BaseWeatherLayer {
 
 function now(): number {
   return typeof performance === 'undefined' ? Date.now() : performance.now()
-}
-
-function waveFieldFragmentShader(): string {
-  return weatherFieldFragmentShader.replace(
-    '    return vec4(blendRamp(tone,\n      vec3(0.12, 0.26, 0.72),',
-    `    if (uRampId > 4.5) {
-      float swell = fbm(vUv * vec2(14.0, 8.0) + vec2(uTime * 0.012, uTime * 0.006));
-      float chop = fbm(vUv * vec2(54.0, 30.0) + swell * 2.1);
-      float crest = smoothstep(0.62, 0.96, tone + (chop - 0.48) * 0.28 + detail * 1.35);
-      float lowFade = smoothstep(0.018, 0.11, absoluteT);
-      float waveTone = clamp(tone + (swell - 0.5) * 0.18 + (chop - 0.5) * 0.16 + crest * 0.20, 0.0, 1.0);
-      vec3 waves = blendRamp(waveTone,
-        vec3(0.00, 0.42, 0.58),
-        vec3(0.00, 0.66, 0.86),
-        vec3(0.13, 0.26, 0.88),
-        vec3(0.56, 0.18, 0.84),
-        vec3(0.98, 0.98, 0.94)
-      );
-      waves = screenBlend(waves, vec3(0.92, 1.0, 1.0), crest * 0.58);
-      return vec4(waves, lowFade * (0.34 + 0.54 * smoothstep(0.08, 0.84, waveTone)));
-    }
-
-    return vec4(blendRamp(tone,
-      vec3(0.12, 0.26, 0.72),`,
-  )
 }
 
 function meshGeometryBounds(geometry: THREE.BufferGeometry): { x: number; y: number; width: number; height: number } {
