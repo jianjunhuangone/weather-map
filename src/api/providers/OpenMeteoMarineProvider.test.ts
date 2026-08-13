@@ -48,8 +48,8 @@ describe('OpenMeteoMarineProvider waves preparation', () => {
       'fetch',
       vi.fn(async () =>
         jsonResponse({
-          latitude: 35.5,
-          longitude: 139.7,
+          latitude: 25,
+          longitude: 150,
           utc_offset_seconds: 32400,
           timezone: 'Asia/Tokyo',
           timezone_abbreviation: 'GMT+9',
@@ -64,8 +64,8 @@ describe('OpenMeteoMarineProvider waves preparation', () => {
     )
 
     const forecast = await new OpenMeteoMarineProvider().getWavePointForecast({
-      lat: 35.5,
-      lon: 139.7,
+      lat: 25,
+      lon: 150,
       forecastHours: 2,
     })
 
@@ -75,6 +75,7 @@ describe('OpenMeteoMarineProvider waves preparation', () => {
       {
         time: '2026-08-11T00:00:00+09:00',
         waveHeight: 1.2,
+        unit: 'm',
         waveDirection: 90,
         wavePeriod: 7.5,
         dataSource: 'forecast-api',
@@ -83,6 +84,7 @@ describe('OpenMeteoMarineProvider waves preparation', () => {
       {
         time: '2026-08-11T01:00:00+09:00',
         waveHeight: 1.5,
+        unit: 'm',
         waveDirection: 95,
         wavePeriod: 8.1,
         dataSource: 'forecast-api',
@@ -90,6 +92,29 @@ describe('OpenMeteoMarineProvider waves preparation', () => {
       },
     ])
     expect(forecast.attribution).toContain('Open-Meteo')
+  })
+
+  it('rejects likely land wave point forecasts instead of mapping them to the nearest sea cell', async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({
+        latitude: 31.23,
+        longitude: 121.47,
+        hourly: {
+          time: ['2026-08-11T00:00'],
+          wave_height: [1.2],
+        },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      new OpenMeteoMarineProvider().getWavePointForecast({
+        lat: 31.23,
+        lon: 121.47,
+        forecastHours: 1,
+      }),
+    ).rejects.toThrow('likely land coordinates')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('rejects incomplete marine wave responses instead of fabricating real wave data', () => {
@@ -129,7 +154,7 @@ describe('OpenMeteoMarineProvider waves preparation', () => {
     expect(sampleGrid(grid, 12, 0)).toBe(grid.meta.noData)
     expect(sampleGrid(grid, 108, 42.5)).toBe(grid.meta.noData)
     expect(sampleGrid(grid, 12, 42.5)).toBe(grid.meta.noData)
-    expect(sampleGrid(grid, -156, 0)).toBeGreaterThan(0)
+    expect(sampleGrid(grid, -156, 0)).toBeCloseTo(2.15)
   })
 
   it('rejects marine grid responses when all wave_height values are missing', async () => {

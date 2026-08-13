@@ -54,6 +54,7 @@ export function normalizeTileRasterOverlayConfig(
       scheme: value.tileScheme === 'xyz' ? 'xyz' : undefined,
       attribution: value.attribution ?? value.sourceLabel,
       opacity: value.opacity,
+      quality: value.quality,
     })
   }
 
@@ -76,12 +77,13 @@ function cleanConfig(layer: RasterWeatherLayer, config: TileRasterOverlayConfig)
   if (normalizedConfig.scheme !== undefined) clean.scheme = normalizedConfig.scheme
   if (normalizedConfig.attribution !== undefined) clean.attribution = normalizedConfig.attribution
   if (normalizedConfig.opacity !== undefined) clean.opacity = normalizedConfig.opacity
+  if (normalizedConfig.quality !== undefined) clean.quality = normalizedConfig.quality
 
   return clean
 }
 
 function normalizeSatelliteConfig(config: TileRasterOverlayConfig): TileRasterOverlayConfig {
-  if (!hasSwathSatelliteRisk(config.tiles)) {
+  if (!hasSwathSatelliteRisk(config)) {
     return {
       ...config,
       bounds: config.bounds ?? WEB_MERCATOR_BOUNDS,
@@ -105,8 +107,25 @@ function seamlessSatelliteConfig(opacity?: number, attribution?: string): TileRa
   }
 }
 
-function hasSwathSatelliteRisk(tiles: string[]): boolean {
-  return tiles.some((tile) => /CorrectedReflectance|MODIS_|VIIRS_|GOES|swath/i.test(tile))
+function hasSwathSatelliteRisk(config: TileRasterOverlayConfig): boolean {
+  if (hasVisibleTileDefectRisk(config)) return true
+  if (hasProviderApprovedNrtSwath(config)) return false
+  return config.tiles.some((tile) => /CorrectedReflectance|MODIS_|VIIRS_|GOES|swath|near.?real.?time|realtime|true.?color/i.test(tile))
+}
+
+function hasVisibleTileDefectRisk(config: TileRasterOverlayConfig): boolean {
+  return config.tiles.some((tile) => /black.?seam|dark.?seam|transparent.?gap|tile.?gap|jagged/i.test(tile))
+}
+
+function hasProviderApprovedNrtSwath(config: TileRasterOverlayConfig): boolean {
+  if (
+    !config.quality?.providerApproved ||
+    !config.quality.swathRiskAccepted ||
+    config.quality.sourceMode !== 'near-real-time'
+  ) {
+    return false
+  }
+  return config.tiles.every((tile) => /gibs\.earthdata\.nasa\.gov\/wmts\/epsg3857\/best\/.+GoogleMapsCompatible/i.test(tile))
 }
 
 function isRasterOverlayMeta(value: TileRasterOverlayConfig | RasterOverlayMeta): value is RasterOverlayMeta {

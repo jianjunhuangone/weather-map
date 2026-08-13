@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Cloud, CloudRain, Gauge, RadioTower, Satellite, Thermometer, Waves, Wind } from '@lucide/vue'
+import { CloudRain, Cloudy, Gauge, RadioTower, Satellite, Thermometer, Waves, Wind } from '@lucide/vue'
 import type { DisabledRasterWeatherLayerId, MarineGridWeatherVariable, WeatherLayerId } from '../../types/weather'
 
 type SelectableLayerId = WeatherLayerId | MarineGridWeatherVariable | DisabledRasterWeatherLayerId
@@ -30,8 +30,8 @@ const railLayers = [
     icon: Satellite,
     accent: '#7d8a92',
     disk: 'radial-gradient(circle at 34% 30%, #ffffff, #c8d3da 42%, #72828c 72%, #3d4952 100%)',
-    ariaLabel: '卫星图层，公开卫星云图瓦片',
-    title: '卫星 · 公开卫星云图瓦片',
+    ariaLabel: '卫星图层，近实时卫星云图瓦片',
+    title: '卫星 · 近实时云图瓦片',
   },
   {
     id: 'wind' as const,
@@ -67,7 +67,7 @@ const railLayers = [
     id: 'clouds' as const,
     label: '云',
     short: '云',
-    icon: Cloud,
+    icon: Cloudy,
     accent: '#9aa6ad',
     disk: 'radial-gradient(circle at 36% 28%, #ffffff, #d8dee1 48%, #8f9ea8 100%)',
     ariaLabel: '云量颜色场，单位%',

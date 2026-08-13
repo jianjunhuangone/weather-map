@@ -117,6 +117,106 @@ describe('tile raster overlay metadata adapter', () => {
     })
   })
 
+  it('falls back near-realtime satellite configs with visible seam or gap risk to BlueMarble without changing radar', () => {
+    const meta: RasterOverlayMeta = {
+      id: 'satellite',
+      kind: 'raster',
+      provider: 'Near realtime satellite',
+      label: 'Near realtime clouds',
+      urlTemplate: 'https://tiles.example.test/near-realtime/true-color-black-seam/{z}/{x}/{y}.png',
+      attribution: 'Near realtime satellite',
+      opacity: 0.7,
+      tileSize: 256,
+      minZoom: 0,
+      maxZoom: 9,
+      bounds: [-180, -85.051129, 180, 85.051129],
+    }
+
+    expect(normalizeTileRasterOverlayConfig('satellite', meta)).toMatchObject({
+      tiles: [
+        'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
+      ],
+      maxzoom: 8,
+      bounds: [-180, -85.051129, 180, 85.051129],
+      opacity: 0.7,
+    })
+
+    expect(normalizeTileRasterOverlayConfig('radar', { ...meta, id: 'radar' })).toMatchObject({
+      tiles: ['https://tiles.example.test/near-realtime/true-color-black-seam/{z}/{x}/{y}.png'],
+    })
+  })
+
+  it('allows provider-approved near-real-time GIBS WebMercator swath metadata while keeping bounds stable', () => {
+    const meta: RasterOverlayMeta = {
+      id: 'satellite',
+      kind: 'raster',
+      provider: 'NASA GIBS WMTS EPSG:3857',
+      label: 'Satellite near-real-time true color',
+      urlTemplate:
+        'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2026-08-10/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
+      attribution: 'NASA Global Imagery Browse Services (GIBS); near-real-time swath risk accepted',
+      opacity: 0.78,
+      tileSize: 256,
+      minZoom: 0,
+      maxZoom: 9,
+      tileScheme: 'wmts-rest',
+      bounds: [-180, -85.051129, 180, 85.051129],
+      dateStrategy: 'near-real-time-daily-webmercator-swath-with-seamless-provider-fallback',
+      quality: {
+        providerApproved: true,
+        swathRiskAccepted: true,
+        sourceMode: 'near-real-time',
+        fallbackLayerId: 'BlueMarble_NextGeneration',
+      },
+    }
+
+    expect(normalizeTileRasterOverlayConfig('satellite', meta)).toEqual({
+      tiles: [
+        'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2026-08-10/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
+      ],
+      tileSize: 256,
+      minzoom: 0,
+      maxzoom: 9,
+      bounds: [-180, -85.051129, 180, 85.051129],
+      attribution: 'NASA Global Imagery Browse Services (GIBS); near-real-time swath risk accepted',
+      opacity: 0.78,
+      quality: {
+        providerApproved: true,
+        swathRiskAccepted: true,
+        sourceMode: 'near-real-time',
+        fallbackLayerId: 'BlueMarble_NextGeneration',
+      },
+    })
+  })
+
+  it('keeps attribution-only near-real-time swath metadata on the BlueMarble fallback', () => {
+    const meta: RasterOverlayMeta = {
+      id: 'satellite',
+      kind: 'raster',
+      provider: 'NASA GIBS WMTS EPSG:3857',
+      label: 'Satellite near-real-time true color',
+      urlTemplate:
+        'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2026-08-10/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
+      attribution: 'NASA Global Imagery Browse Services (GIBS); near-real-time swath risk accepted',
+      opacity: 0.78,
+      tileSize: 256,
+      minZoom: 0,
+      maxZoom: 9,
+      tileScheme: 'wmts-rest',
+      bounds: [-180, -85.051129, 180, 85.051129],
+      dateStrategy: 'near-real-time-daily-webmercator-swath-with-seamless-provider-fallback',
+    }
+
+    expect(normalizeTileRasterOverlayConfig('satellite', meta)).toMatchObject({
+      tiles: [
+        'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
+      ],
+      maxzoom: 8,
+      bounds: [-180, -85.051129, 180, 85.051129],
+      opacity: 0.78,
+    })
+  })
+
   it('leaves radar metadata untouched while applying satellite-only seam protection', () => {
     const radarMeta: RasterOverlayMeta = {
       id: 'radar',

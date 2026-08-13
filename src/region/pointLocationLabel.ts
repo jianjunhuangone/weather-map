@@ -17,6 +17,15 @@ interface AreaFallback {
   north: number
 }
 
+interface AdministrativeFallback {
+  name: string
+  context: string
+  west: number
+  east: number
+  south: number
+  north: number
+}
+
 const NEARBY_PLACES: NearbyPlace[] = [
   { name: '南昌市', context: '江西省', lat: 28.682, lon: 115.858, radiusKm: 70 },
   { name: '北京市', context: '中国', lat: 39.9042, lon: 116.4074, radiusKm: 90 },
@@ -74,6 +83,18 @@ const AREA_FALLBACKS: AreaFallback[] = [
   { name: '美国东北部', context: '美国', west: -80.0, east: -69.0, south: 38.0, north: 45.5 },
 ]
 
+const ADMINISTRATIVE_FALLBACKS: AdministrativeFallback[] = [
+  { name: '河北省', context: '中国', west: 113.3, east: 119.9, south: 36.0, north: 42.7 },
+  { name: '山东省', context: '中国', west: 114.8, east: 122.8, south: 34.4, north: 38.5 },
+  { name: '河南省', context: '中国', west: 110.3, east: 116.7, south: 31.3, north: 36.4 },
+  { name: '湖北省', context: '中国', west: 108.0, east: 116.2, south: 29.0, north: 33.3 },
+  { name: '湖南省', context: '中国', west: 108.8, east: 114.3, south: 24.6, north: 30.2 },
+  { name: '广东省', context: '中国', west: 109.6, east: 117.3, south: 20.1, north: 25.6 },
+  { name: '广西壮族自治区', context: '中国', west: 104.4, east: 112.1, south: 20.9, north: 26.4 },
+  { name: '福建省', context: '中国', west: 115.8, east: 120.7, south: 23.5, north: 28.4 },
+  { name: '海南省', context: '中国', west: 108.5, east: 111.2, south: 18.0, north: 20.2 },
+]
+
 const LAND_HINT_BOXES = [
   { west: 73, east: 135, south: 18, north: 54 },
   { west: 129, east: 146, south: 30, north: 46 },
@@ -89,6 +110,9 @@ export function createFallbackPointLocationLabel(lat: number, lon: number, regio
 
   const regionLabel = createRegionFallbackLabel(lat, lon, region)
   if (regionLabel) return regionLabel
+
+  const administrative = resolveAdministrativeFallbackLabel(lat, lon)
+  if (administrative) return administrative
 
   const area = resolveAreaFallbackLabel(lat, lon)
   if (area) return area
@@ -110,6 +134,13 @@ export function resolveNearbyPlaceLabel(lat: number, lon: number): string {
 
 export function resolveAreaFallbackLabel(lat: number, lon: number): string {
   const candidate = AREA_FALLBACKS.find((area) => lon >= area.west && lon <= area.east && lat >= area.south && lat <= area.north)
+  return candidate ? `${candidate.name} · ${candidate.context}` : ''
+}
+
+export function resolveAdministrativeFallbackLabel(lat: number, lon: number): string {
+  const candidate = ADMINISTRATIVE_FALLBACKS.find(
+    (area) => lon >= area.west && lon <= area.east && lat >= area.south && lat <= area.north,
+  )
   return candidate ? `${candidate.name} · ${candidate.context}` : ''
 }
 

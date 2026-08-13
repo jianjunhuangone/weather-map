@@ -43,9 +43,11 @@ UI copy can describe this as `3小时播放帧，小时级数据线性插值`. I
 - Radar uses RainViewer Public Weather Maps API: `https://api.rainviewer.com/public/weather-maps.json`.
 - Radar tile template is generated from RainViewer `host` + latest usable `radar.past` frame path, falling back to `radar.nowcast` only when no past frame exists.
 - Radar tiles use `{host}{path}/512/{z}/{x}/{y}/2/1_1.png`, source label `RainViewer no-key public radar`, and attribution `Weather data by RainViewer (rainviewer.com)`.
-- Satellite provider metadata defaults to a WebMercator-compatible seamless NASA GIBS BlueMarble source:
+- Satellite provider metadata defaults to a WebMercator-compatible near-real-time NASA GIBS MODIS true-color source:
+  `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`.
+- Daily corrected-reflectance products can contain swath gaps or diagonal seams in global views, so provider metadata must explicitly carry internal `quality.providerApproved = true`, `quality.swathRiskAccepted = true`, and `quality.sourceMode = 'near-real-time'` before the MapLibre adapter will render that URL. Unmarked MODIS/VIIRS/GOES swath-like metadata is normalized back to the seamless NASA GIBS BlueMarble source:
   `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`.
-- Daily corrected-reflectance products such as MODIS/VIIRS swath imagery must not be used as the default MapLibre satellite tile source because acquisition gaps can render as black diagonal seams or bottom triangle artifacts in global views. Store/App glue must preserve `satellite` as a legal raster layer while normalizing invalid/corrupt layer values to a safe implemented layer.
+- The rollback path is code/Git based, not a user-visible web switch: `src/api/providers/NasaGibsProvider.ts` keeps `SATELLITE_PROVIDER_MODE` as the one-line provider fallback constant (`nrt` or `seamless`), and reverting the satellite-provider commit returns to the previous BlueMarble-only behavior.
 - Failed raster metadata requests return `available: false`, `dataSource: 'unavailable'`, `urlTemplate: ''`, `errorReason`, and attribution/source fields. UI should show a nonblocking unavailable state instead of adding a blank tile layer.
 
 ## Marine Waves Contract

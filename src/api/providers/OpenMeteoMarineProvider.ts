@@ -20,6 +20,7 @@ export interface MarinePointRequest {
 export interface MarineWaveHourlySample {
   time: string
   waveHeight: number
+  unit: 'm'
   waveDirection?: number
   wavePeriod?: number
   dataSource: 'forecast-api'
@@ -71,6 +72,9 @@ export class OpenMeteoMarineProvider {
   }
 
   async getWavePointForecast(params: MarinePointRequest): Promise<MarineWavePointForecast> {
+    if (isLikelyLand(params.lat, params.lon)) {
+      throw new Error('Open-Meteo Marine wave forecast is unavailable for likely land coordinates')
+    }
     const response = await fetchJson<OpenMeteoMarineResponse>(buildMarineForecastUrl(params), {
       signal: params.signal,
       timeoutMs: 7000,
@@ -132,6 +136,7 @@ export function normalizeMarineWaveForecast(response: OpenMeteoMarineResponse): 
     return {
       time: normalizeMarineTime(time, response.utc_offset_seconds ?? 0),
       waveHeight: waveHeight as number,
+      unit: 'm',
       waveDirection: finiteOptional(hourly.wave_direction?.[index]),
       wavePeriod: finiteOptional(hourly.wave_period?.[index]),
       dataSource: 'forecast-api',
@@ -246,7 +251,11 @@ const LAND_MASK_BOXES: LandMaskBox[] = [
   { west: -82, east: -34, south: -56, north: 13 },
   { west: -18, east: 52, south: -35, north: 37 },
   { west: -10, east: 45, south: 36, north: 72 },
-  { west: 45, east: 150, south: 5, north: 75 },
+  { west: 45, east: 100, south: 5, north: 55 },
+  { west: 100, east: 124, south: 18, north: 54 },
+  { west: 110, east: 150, south: 45, north: 75 },
+  { west: 129, east: 146, south: 30, north: 46 },
+  { west: 95, east: 110, south: -10, north: 25 },
   { west: 112, east: 154, south: -44, north: -10 },
   { west: -74, east: -12, south: 59, north: 84 },
   { west: -180, east: 180, south: -90, north: -60 },

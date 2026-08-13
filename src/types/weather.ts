@@ -132,6 +132,15 @@ export interface RasterOverlayTime {
   label?: string
 }
 
+export interface RasterOverlayQuality {
+  /** Provider-internal approval that this raster source is intentional despite known visual risks such as NRT swath gaps. */
+  providerApproved?: boolean
+  /** True when a swath-like near-real-time source is intentionally allowed to render. */
+  swathRiskAccepted?: boolean
+  sourceMode?: 'near-real-time' | 'seamless-fallback'
+  fallbackLayerId?: string
+}
+
 export interface RasterOverlayMeta {
   id: RasterOverlayId
   kind: 'raster'
@@ -153,6 +162,7 @@ export interface RasterOverlayMeta {
   activeTime?: string
   date?: string
   dateStrategy?: string
+  quality?: RasterOverlayQuality
   createdAt?: string
   expiresAt?: string
   dataSource?: WeatherDataSource

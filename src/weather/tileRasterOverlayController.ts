@@ -11,6 +11,12 @@ export interface TileRasterOverlayConfig {
   scheme?: 'xyz' | 'tms'
   attribution?: string
   opacity?: number
+  quality?: {
+    providerApproved?: boolean
+    swathRiskAccepted?: boolean
+    sourceMode?: 'near-real-time' | 'seamless-fallback'
+    fallbackLayerId?: string
+  }
 }
 
 export interface TileRasterOverlayDebugState {

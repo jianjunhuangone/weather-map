@@ -32,3 +32,17 @@ describe('ScalarFieldLayer rain glyph rendering contract', () => {
     expect(scalarFieldLayerSource).not.toContain('Math.random')
   })
 })
+
+describe('ScalarFieldLayer cloud particle rendering contract', () => {
+  it('draws cloud-drift particles as light cloud glyph strokes instead of repeated oval blobs', () => {
+    const cloudBranch = scalarFieldLayerSource.slice(
+      scalarFieldLayerSource.indexOf("particle.kind === 'cloud-drift'"),
+      scalarFieldLayerSource.indexOf("particle.kind === 'pressure-pulse'"),
+    )
+
+    expect(cloudBranch).toContain('bezierCurveTo')
+    expect(cloudBranch).toContain('76, 88, 98')
+    expect(cloudBranch).not.toContain('ctx.ellipse')
+    expect(cloudBranch).not.toContain('ctx.fill()')
+  })
+})

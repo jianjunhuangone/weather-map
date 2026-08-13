@@ -114,7 +114,7 @@ describe('LayerSettingsPanel', () => {
     }))
 
     expect(html).toContain('卫星')
-    expect(html).toContain('公开瓦片 · 瓦片图层 · 公开卫星云图瓦片')
+    expect(html).toContain('公开瓦片 · 瓦片图层 · 近实时卫星云图瓦片')
     expect(html).toContain('瓦片透明度')
     expect(html).toContain('地图动画渲染质量')
     expect(html).toContain('公开瓦片源')

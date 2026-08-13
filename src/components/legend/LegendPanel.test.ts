@@ -115,7 +115,7 @@ describe('LegendPanel', () => {
 
     expect(html).toContain('卫星')
     expect(html).toContain('公开瓦片 · 瓦片源')
-    expect(html).toContain('公开卫星云图瓦片')
+    expect(html).toContain('近实时卫星云图瓦片')
     expect(html).toContain('无网格采样')
     expect(html).not.toContain('图层已移除')
     expect(html).not.toContain('实时色标')

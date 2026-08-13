@@ -36,6 +36,7 @@ export function sampleGrid(grid: SampleableWeatherGrid, lon: number, lat: number
     : interpolateScalar(grid, position.x, position.y)
 
   if (value === meta.noData || !Number.isFinite(value)) return null
+  if (meta.variable === 'waves' && nearestScalarValue(grid as ExtendedScalarWeatherGrid, position.x, position.y) === meta.noData) return null
 
   return {
     variable: meta.variable as WeatherVariable,
@@ -65,6 +66,12 @@ function gridPosition(grid: SampleableWeatherGrid, lon: number, lat: number): { 
 
 function interpolateScalar(grid: ExtendedScalarWeatherGrid, x: number, y: number): number {
   return bilinear(grid.data, grid.meta.nx, grid.meta.ny, x, y, grid.meta.noData)
+}
+
+function nearestScalarValue(grid: ExtendedScalarWeatherGrid, x: number, y: number): number {
+  const nearestX = clamp(Math.round(x), 0, grid.meta.nx - 1)
+  const nearestY = clamp(Math.round(y), 0, grid.meta.ny - 1)
+  return grid.data[nearestY * grid.meta.nx + nearestX] ?? grid.meta.noData
 }
 
 function interpolateWindSpeed(grid: WindGrid, x: number, y: number): number {

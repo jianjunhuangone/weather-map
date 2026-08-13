@@ -59,7 +59,7 @@ describe('raster overlay public providers', () => {
     expect(meta.attribution).toContain('RainViewer')
   })
 
-  it('returns a NASA GIBS EPSG:3857 seamless mosaic WMTS template for satellite overlay', async () => {
+  it('returns a NASA GIBS EPSG:3857 near-real-time true color WMTS template for satellite overlay', async () => {
     const meta = await WeatherDataManager.getRasterOverlay({
       id: 'satellite',
       date: '2026-08-10',
@@ -68,22 +68,29 @@ describe('raster overlay public providers', () => {
     expect(meta.available).toBe(true)
     expect(meta.id).toBe('satellite')
     expect(meta.provider).toBe('NASA GIBS WMTS EPSG:3857')
-    expect(meta.label).toBe('Satellite seamless mosaic')
+    expect(meta.label).toBe('Satellite near-real-time true color')
     expect(meta.urlTemplate).toBe(
-      'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
+      'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2026-08-10/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
     )
-    expect(meta.urlTemplate).not.toContain('MODIS_Terra_CorrectedReflectance_TrueColor')
-    expect(meta.urlTemplate).not.toContain('GoogleMapsCompatible_Level9')
+    expect(meta.urlTemplate).not.toContain('epsg4326')
     expect(meta.tileScheme).toBe('wmts-rest')
     expect(meta.bounds).toEqual([-180, -85.051129, 180, 85.051129])
-    expect(meta.sourceLabel).toContain('no-key')
-    expect(meta.sourceLabel).toContain('seamless')
+    expect(meta.sourceLabel).toContain('near-real-time')
+    expect(meta.sourceLabel).toContain('swath risk accepted')
+    expect(meta.sourceLabel).toContain('BlueMarble provider fallback')
     expect(meta.attribution).toContain('NASA Global Imagery Browse Services')
+    expect(meta.attribution).toContain('swath risk accepted')
     expect(meta.dataSource).toBe('raster-api')
     expect(meta.isSynthetic).toBe(false)
     expect(meta.minZoom).toBe(0)
-    expect(meta.maxZoom).toBe(8)
-    expect(meta.dateStrategy).toBe('static-seamless-webmercator-mosaic')
+    expect(meta.maxZoom).toBe(9)
+    expect(meta.dateStrategy).toBe('near-real-time-daily-webmercator-swath-with-seamless-provider-fallback')
+    expect(meta.quality).toEqual({
+      providerApproved: true,
+      swathRiskAccepted: true,
+      sourceMode: 'near-real-time',
+      fallbackLayerId: 'BlueMarble_NextGeneration',
+    })
   })
 
   it('marks invalid NASA GIBS dates as unavailable instead of throwing into UI', async () => {

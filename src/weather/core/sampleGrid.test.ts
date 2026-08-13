@@ -71,6 +71,30 @@ describe('sampleGrid', () => {
     expect(sample?.formatted).toBe('2.1 m')
   })
 
+  it('does not interpolate waves onto land or noData nearest cells', () => {
+    const grid: ExtendedScalarWeatherGrid = {
+      meta: {
+        ...baseMeta,
+        variable: 'waves',
+        unit: 'm',
+        nx: 3,
+        ny: 3,
+        west: 100,
+        east: 103,
+        south: 20,
+        north: 23,
+      },
+      data: [
+        1.2, 1.6, 1.9,
+        1.1, -9999, 2.2,
+        0.8, 1.4, 2.0,
+      ],
+    }
+
+    expect(sampleGrid(grid, 101.5, 21.5)).toBeNull()
+    expect(sampleGrid(grid, 102.7, 22.7)?.formatted).toBe('1.9 m')
+  })
+
   it('samples temperature from the raw Celsius grid value with overlay context', () => {
     const grid: ScalarWeatherGrid = {
       meta: {

@@ -24,6 +24,13 @@ describe('point location label fallback', () => {
   })
 
   it('uses regional fallback before raw coordinates for inland points outside city radii', () => {
-    expect(createFallbackPointLocationLabel(29.4, 109.9)).toBe('重庆东部 · 中国')
+    expect(createFallbackPointLocationLabel(29.4, 109.9)).toBe('湖北省 · 中国')
+  })
+
+  it('uses province-level labels before broad area labels for inland China points', () => {
+    expect(createFallbackPointLocationLabel(38.6, 115.2)).toBe('河北省 · 中国')
+    expect(createFallbackPointLocationLabel(23.6, 111.5)).toBe('广东省 · 中国')
+    expect(createFallbackPointLocationLabel(38.6, 115.2)).not.toContain('华北地区')
+    expect(createFallbackPointLocationLabel(23.6, 111.5)).not.toContain('华南地区')
   })
 })

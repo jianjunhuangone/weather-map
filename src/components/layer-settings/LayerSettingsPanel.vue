@@ -38,7 +38,7 @@ const layerLabels: Partial<Record<SelectableLayerId, LayerMeta>> = {
   pressure: { label: '气压', unit: 'hPa' },
   waves: { label: '波浪', unit: 'm', source: '公开海浪预报', time: '海面' },
   radar: { label: '雷达', unit: '公开瓦片', source: '公开降水雷达瓦片', time: '随瓦片更新' },
-  satellite: { label: '卫星', unit: '公开瓦片', source: '公开卫星云图瓦片', time: '随瓦片更新' },
+  satellite: { label: '卫星', unit: '公开瓦片', source: '近实时卫星云图瓦片', time: '随瓦片更新' },
 }
 
 const modelOptions: Array<{ value: ForecastModel; label: string }> = [

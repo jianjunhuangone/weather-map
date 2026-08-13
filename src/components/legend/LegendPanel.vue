@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Cloud, CloudRain, Gauge, RadioTower, Satellite, Thermometer, Waves, Wind } from '@lucide/vue'
+import { CloudRain, Cloudy, Gauge, RadioTower, Satellite, Thermometer, Waves, Wind } from '@lucide/vue'
 import { isDisabledRasterWeatherLayerId, isRasterWeatherLayerId, type DisabledRasterWeatherLayerId, type ExtendedGridWeatherVariable, type MarineGridWeatherVariable, type RasterOverlayId, type SampledWeatherValue, type WeatherDataSource, type WeatherLayerId } from '../../types/weather'
 
 type SelectableLayerId = WeatherLayerId | MarineGridWeatherVariable | DisabledRasterWeatherLayerId
@@ -73,7 +73,7 @@ const legends: Record<ExtendedGridWeatherVariable, LegendDefinition> = {
     gradient: 'linear-gradient(90deg, rgba(143,158,168,0.18), #8f9ea8, #b7c0c3, #dce0da, #fffff5)',
     badge: '颜色场',
     ariaLabel: '云量颜色场，单位%',
-    icon: Cloud,
+    icon: Cloudy,
   },
   pressure: {
     label: '气压',
@@ -119,9 +119,9 @@ const rasterLegends: Partial<Record<RasterOverlayId, RasterLegendDefinition>> = 
     label: '卫星',
     unit: '公开瓦片',
     badge: '瓦片图层',
-    ariaLabel: '卫星公开瓦片图层，无网格采样',
+    ariaLabel: '卫星近实时云图瓦片，无网格采样',
     icon: Satellite,
-    source: '公开卫星云图瓦片',
+    source: '近实时卫星云图瓦片',
     status: '无网格采样',
   },
 }
@@ -130,9 +130,9 @@ const satelliteRasterLegend: RasterLegendDefinition = {
   label: '\u536b\u661f',
   unit: '\u516c\u5f00\u74e6\u7247',
   badge: '\u74e6\u7247\u56fe\u5c42',
-  ariaLabel: '\u536b\u661f\u516c\u5f00\u74e6\u7247\u56fe\u5c42\uff0c\u65e0\u7f51\u683c\u91c7\u6837',
+  ariaLabel: '\u536b\u661f\u8fd1\u5b9e\u65f6\u4e91\u56fe\u74e6\u7247\uff0c\u65e0\u7f51\u683c\u91c7\u6837',
   icon: Satellite,
-  source: '\u516c\u5f00\u536b\u661f\u4e91\u56fe\u74e6\u7247',
+  source: '\u8fd1\u5b9e\u65f6\u536b\u661f\u4e91\u56fe\u74e6\u7247',
   status: '\u65e0\u7f51\u683c\u91c7\u6837',
 }
 

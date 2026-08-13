@@ -322,12 +322,27 @@ export class ScalarFieldLayer extends BaseWeatherLayer {
     }
 
     if (particle.kind === 'cloud-drift') {
-      const radius = cssDistanceToCanvasPixels(canvas, 2.4 + intensity * 7)
-      const drift = Math.sin(time * 0.9 + particle.phase * 6.28) * cssDistanceToCanvasPixels(canvas, 3.5)
-      ctx.fillStyle = `rgba(72, 96, 116, ${0.05 + intensity * 0.14})`
+      const width = cssDistanceToCanvasPixels(canvas, 10 + intensity * 18)
+      const lift = cssDistanceToCanvasPixels(canvas, 2.2 + intensity * 4.2)
+      const drift = Math.sin(time * 0.72 + particle.phase * Math.PI * 2) * cssDistanceToCanvasPixels(canvas, 4.2)
+      const alpha = 0.08 + intensity * 0.22
+
+      ctx.lineWidth = Math.max(1, cssDistanceToCanvasPixels(canvas, 0.7 + intensity * 0.55))
+      ctx.strokeStyle = `rgba(76, 88, 98, ${alpha})`
       ctx.beginPath()
-      ctx.ellipse(x + drift, y, radius * 1.8, radius * 0.72, 0, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.moveTo(x - width * 0.52 + drift, y + lift * 0.18)
+      ctx.bezierCurveTo(x - width * 0.34 + drift, y - lift * 0.72, x - width * 0.14 + drift, y - lift * 0.78, x + drift, y - lift * 0.24)
+      ctx.bezierCurveTo(x + width * 0.18 + drift, y - lift * 1.02, x + width * 0.42 + drift, y - lift * 0.44, x + width * 0.54 + drift, y + lift * 0.04)
+      ctx.stroke()
+
+      if (intensity > 0.62) {
+        ctx.lineWidth = Math.max(1, cssDistanceToCanvasPixels(canvas, 0.52))
+        ctx.strokeStyle = `rgba(246, 248, 247, ${0.12 + intensity * 0.20})`
+        ctx.beginPath()
+        ctx.moveTo(x - width * 0.36 + drift, y - lift * 0.52)
+        ctx.bezierCurveTo(x - width * 0.12 + drift, y - lift * 1.18, x + width * 0.22 + drift, y - lift * 1.10, x + width * 0.42 + drift, y - lift * 0.36)
+        ctx.stroke()
+      }
       return
     }
 
