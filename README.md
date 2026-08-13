@@ -7,6 +7,8 @@ Windy-like 纯前端全球气象地图，使用 Vue 3、TypeScript、Vite、MapL
 ```bash
 pnpm install
 pnpm dev --host 127.0.0.1 --port 5175 --strictPort
+或者
+npm run dev
 ```
 
 打开：
@@ -15,7 +17,7 @@ pnpm dev --host 127.0.0.1 --port 5175 --strictPort
 http://127.0.0.1:5175/
 ```
 
-当前机器上 `localhost:5173` 曾出现 IPv6/旧 Vite 进程冲突，可能打开空白页；开发调试优先使用明确的 `127.0.0.1` 地址。
+
 
 ## 验证
 
@@ -35,3 +37,11 @@ pnpm test
 - 默认地图颜色场请求 `global` 天气 grid，搜索/点击地区只用于地图定位和点天气详情，不限制全屏天气覆盖范围。
 - 全球 grid 的 `meta.west/east/south/north` 驱动 MapLibre/WebMercator 投影范围；scalar 和 wind 色场都会渲染相邻 world copies，避免横向平移后出现空白。
 - 风粒子按 wind grid 的 `u/v` 采样推进，不能用随机方向或随机风速伪造风场。
+
+## Cloudflare Pages 部署
+
+- 部署地址：https://weather-map-4m0.pages.dev
+- 构建命令：`pnpm build`
+- 输出目录：`dist`
+- `public/_headers` 会随 Vite 构建复制到 `dist/_headers`，用于允许 MapLibre worker、OpenFreeMap 瓦片/字体、RainViewer、NASA GIBS、Open-Meteo 等必要外部资源。
+- 如果线上地图空白，优先查看浏览器控制台里的 CSP、CORS、MIME 或瓦片请求错误；更多说明见 `docs/cloudflare-pages-deployment.md`。

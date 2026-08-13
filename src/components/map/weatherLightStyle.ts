@@ -35,9 +35,23 @@ export async function loadPrimaryOpenFreeMapStyle(): Promise<StyleSpecification 
   try {
     const response = await fetch(PRIMARY_OPENFREEMAP_STYLE, { cache: 'force-cache' })
     if (!response.ok) throw new Error(`OpenFreeMap bright style failed: ${response.status}`)
-    return withRasterReference(preferLocalLabels((await response.json()) as StyleSpecification))
+    return withRasterReference(preferLocalLabels(ensureAbsoluteStyleResourceUrls((await response.json()) as StyleSpecification, PRIMARY_OPENFREEMAP_STYLE)))
   } catch {
     return PRIMARY_OPENFREEMAP_STYLE
+  }
+}
+
+export function ensureAbsoluteStyleResourceUrls(style: StyleSpecification, baseUrl: string): StyleSpecification {
+  return {
+    ...style,
+    sprite: typeof style.sprite === 'string' ? absoluteStyleUrl(style.sprite, baseUrl) : style.sprite,
+    glyphs: style.glyphs ? absoluteStyleUrl(style.glyphs, baseUrl) : style.glyphs,
+    sources: Object.fromEntries(
+      Object.entries(style.sources).map(([id, source]) => [
+        id,
+        ensureAbsoluteSourceUrls(source as SourceSpecification, baseUrl),
+      ]),
+    ) as StyleSpecification['sources'],
   }
 }
 
@@ -333,6 +347,23 @@ function withRasterReference(style: StyleSpecification): StyleSpecification {
     },
     layers,
   }
+}
+
+function ensureAbsoluteSourceUrls(source: SourceSpecification, baseUrl: string): SourceSpecification {
+  const record = source as SourceSpecification & { url?: string; tiles?: string[] }
+  return {
+    ...record,
+    url: record.url ? absoluteStyleUrl(record.url, baseUrl) : record.url,
+    tiles: record.tiles?.map((tile) => absoluteStyleUrl(tile, baseUrl)),
+  } as SourceSpecification
+}
+
+function absoluteStyleUrl(value: string, baseUrl: string): string {
+  if (/^(?:https?:)?\/\//i.test(value) || value.startsWith('mapbox://')) return value
+  return new URL(value, baseUrl)
+    .toString()
+    .replaceAll('%7B', '{')
+    .replaceAll('%7D', '}')
 }
 
 function containsNameField(value: unknown): boolean {
