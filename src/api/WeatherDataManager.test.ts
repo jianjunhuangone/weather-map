@@ -217,7 +217,12 @@ describe('WeatherDataManager interaction contract', () => {
     expect(sampleScalarGridForTest(grid, 18, 132)).toBeGreaterThan(0)
     expect(sampleScalarGridForTest(grid, -40, 156)).toBeGreaterThan(0)
     expect(sampleScalarGridForTest(grid, 0, 78)).toBeGreaterThan(0)
-    expect(sampleScalarGridForTest(grid, 40, 116)).toBe(grid.meta.noData)
+    expect(sampleWavesGridForTest(grid, 15, 102)).toBeNull()
+    expect(sampleWavesGridForTest(grid, -2, 118)).toBeNull()
+    expect(sampleWavesGridForTest(grid, -25, 133)).toBeNull()
+    expect(sampleWavesGridForTest(grid, 18, 132)).toBeGreaterThan(0)
+    expect(sampleWavesGridForTest(grid, -40, 156)).toBeGreaterThan(0)
+    expect(sampleWavesGridForTest(grid, 0, 78)).toBeGreaterThan(0)
     expect(validateWeatherGrid(grid, request).ok).toBe(true)
   })
 
@@ -1209,6 +1214,21 @@ function sampleScalarGridForTest(grid: WeatherGrid, lat: number, lon: number): n
   return interpolateValidForTest(top, bottom, ty, meta.noData)
 }
 
+function sampleWavesGridForTest(grid: WeatherGrid, lat: number, lon: number): number | null {
+  if (!('data' in grid)) throw new Error('Expected scalar grid')
+  const { meta } = grid
+  const x = ((lon - meta.west) / (meta.east - meta.west)) * (meta.nx - 1)
+  const y = ((meta.north - lat) / (meta.north - meta.south)) * (meta.ny - 1)
+  const x0 = clampForTest(Math.floor(x), 0, meta.nx - 1)
+  const x1 = clampForTest(x0 + 1, 0, meta.nx - 1)
+  const y0 = clampForTest(Math.floor(y), 0, meta.ny - 1)
+  const y1 = clampForTest(y0 + 1, 0, meta.ny - 1)
+  const neighbors = [grid.data[y0 * meta.nx + x0], grid.data[y0 * meta.nx + x1], grid.data[y1 * meta.nx + x0], grid.data[y1 * meta.nx + x1]]
+  if (neighbors.some((value) => !Number.isFinite(value) || value === meta.noData)) return null
+  const value = sampleScalarGridForTest(grid, lat, lon)
+  return value === meta.noData ? null : value
+}
+
 function interpolateForTest(a: number, b: number, t: number): number {
   return a * (1 - t) + b * t
 }
@@ -1274,12 +1294,12 @@ function createStaticWavesFallback(request: GridRequest): WeatherGrid {
     data: [
       -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999,
       2.6, 2.4, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, 2.1, 2.3,
-      2.8, 2.5, -9999, -9999, -9999, -9999, 2.2, 1.9, -9999, -9999, -9999, -9999, -9999, -9999, 2.6, 2.9,
-      1.8, 1.7, 1.5, -9999, -9999, -9999, 1.4, 1.2, -9999, -9999, -9999, -9999, -9999, -9999, 2.1, 2.0,
+      2.8, 2.5, 2.4, -9999, -9999, -9999, 2.2, 1.9, -9999, -9999, -9999, -9999, -9999, -9999, 2.6, 2.9,
+      1.8, 1.7, 1.5, -9999, -9999, -9999, 1.4, 1.2, -9999, -9999, -9999, -9999, -9999, 1.9, 2.1, 2.0,
       1.5, 1.4, 1.3, 1.2, 1.1, -9999, -9999, 1.1, -9999, -9999, 1.3, 1.5, -9999, 1.8, 2.0, 1.6,
       2.0, 2.1, 1.8, 1.5, 1.3, -9999, -9999, -9999, -9999, 1.4, 1.6, 1.7, -9999, -9999, 2.4, 2.2,
       3.0, 3.2, 2.8, 2.5, 2.3, -9999, -9999, 2.1, 2.4, 2.6, 2.7, 2.8, -9999, -9999, 3.4, 3.1,
-      -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999,
+      -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, 3.0, 2.8,
       -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999,
     ],
   }

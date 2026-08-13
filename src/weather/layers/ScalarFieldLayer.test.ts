@@ -17,6 +17,8 @@ describe('ScalarFieldLayer waves rendering contract', () => {
     expect(scalarFieldLayerSource).toContain('fragmentShader: this.scalarVariable === \'waves\' ? waveFieldFragmentShader : weatherFieldFragmentShader')
     expect(weatherFieldShaderSource).toContain('export const waveFieldFragmentShader')
     expect(weatherFieldShaderSource).toContain('uRampId > 4.5')
+    expect(weatherFieldShaderSource).toContain('nearestAlpha(sampleUv) < 0.5')
+    expect(scalarFieldLayerSource).toContain('uTextureSize.value.set(this.texture.image.width, this.texture.image.height)')
     expect(weatherFieldShaderSource).toContain('lowFade * (0.58 + 0.40')
     expect(scalarFieldLayerSource).toContain('quadraticCurveTo')
     expect(scalarFieldLayerSource).toContain('235, 252, 255')

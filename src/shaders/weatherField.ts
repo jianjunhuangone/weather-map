@@ -22,6 +22,7 @@ export const weatherFieldFragmentShader = `
   uniform float uNoData;
   uniform float uLayerAlpha;
   uniform float uTime;
+  uniform vec2 uTextureSize;
 
   varying vec2 vUv;
 
@@ -92,6 +93,12 @@ export const weatherFieldFragmentShader = `
     vec4 sampleColor = texture2D(uGrid, clamp(uv, vec2(0.0), vec2(1.0)));
     if (sampleColor.a < 0.5) return -1.0;
     return clamp(sampleColor.b, 0.0, 1.0);
+  }
+
+  float nearestAlpha(vec2 uv) {
+    vec2 size = max(uTextureSize, vec2(1.0));
+    vec2 nearestUv = (floor(clamp(uv, vec2(0.0), vec2(1.0)) * size) + 0.5) / size;
+    return texture2D(uGrid, clamp(nearestUv, vec2(0.0), vec2(1.0))).a;
   }
 
   float smoothedNormalized(vec2 uv, float radius) {
@@ -205,6 +212,10 @@ export const weatherFieldFragmentShader = `
 
   void main() {
     vec2 sampleUv = vec2(vUv.x, 1.0 - vUv.y);
+    if (uRampId > 4.5 && nearestAlpha(sampleUv) < 0.5) {
+      discard;
+    }
+
     vec4 sampleColor = texture2D(uGrid, sampleUv);
 
     if (sampleColor.a < 0.5) {

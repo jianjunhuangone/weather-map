@@ -103,4 +103,18 @@ describe('scalar particle strategies', () => {
     expect(particles.every((particle) => particle.kind === 'wave-ripple')).toBe(true)
     expect(particles.every((particle) => particle.value !== fallbackGrid.meta.noData)).toBe(true)
   })
+
+  it('does not create wave ripples from noData land cells along a sea-land boundary', () => {
+    const boundaryGrid = scalarGrid('waves', [
+      0.6, -9999, -9999, 1.2,
+      1.8, -9999, -9999, 2.4,
+      3.0, -9999, -9999, 3.6,
+    ])
+
+    const particles = createScalarParticles(boundaryGrid, 12)
+
+    expect(particles.length).toBeGreaterThan(0)
+    expect(particles.every((particle) => boundaryGrid.data[particle.gridY * boundaryGrid.meta.nx + particle.gridX] !== boundaryGrid.meta.noData)).toBe(true)
+    expect(particles.every((particle) => particle.gridX !== 1 && particle.gridX !== 2)).toBe(true)
+  })
 })

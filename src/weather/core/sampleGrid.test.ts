@@ -92,6 +92,42 @@ describe('sampleGrid', () => {
     }
 
     expect(sampleGrid(grid, 101.5, 21.5)).toBeNull()
+    expect(sampleGrid(grid, 102.7, 22.7)).toBeNull()
+  })
+
+  it('does not interpolate waves across noData land or coastline cells', () => {
+    const grid: ExtendedScalarWeatherGrid = {
+      meta: {
+        ...baseMeta,
+        variable: 'waves',
+        unit: 'm',
+      },
+      data: [-9999, 1.2, 2.4, 4.4],
+    }
+
+    expect(sampleGrid(grid, 101, 21)).toBeNull()
+  })
+
+  it('samples waves inside a complete ocean interpolation cell', () => {
+    const grid: ExtendedScalarWeatherGrid = {
+      meta: {
+        ...baseMeta,
+        variable: 'waves',
+        unit: 'm',
+        nx: 3,
+        ny: 3,
+        west: 100,
+        east: 103,
+        south: 20,
+        north: 23,
+      },
+      data: [
+        1.2, 1.6, 1.9,
+        1.1, 1.5, 2.2,
+        0.8, 1.4, 2.0,
+      ],
+    }
+
     expect(sampleGrid(grid, 102.7, 22.7)?.formatted).toBe('1.9 m')
   })
 
@@ -112,6 +148,23 @@ describe('sampleGrid', () => {
     expect(sample?.label).toBe('\u6d6a\u9ad8')
     expect(sample?.value).toBeCloseTo(1.6)
     expect(sample?.formatted).toBe('1.6 m')
+  })
+
+  it('does not sample static fallback waves on land noData cells', () => {
+    const grid: ExtendedScalarWeatherGrid = {
+      meta: {
+        ...baseMeta,
+        provider: 'MarineFallback',
+        variable: 'waves',
+        unit: 'm',
+        dataSource: 'static-fallback',
+        coverage: 'ocean',
+        noDataSemantics: 'land-or-missing',
+      },
+      data: [-9999, -9999, 1.8, 3.2],
+    }
+
+    expect(sampleGrid(grid, 101, 21)).toBeNull()
   })
 
   it('samples temperature from the raw Celsius grid value with overlay context', () => {

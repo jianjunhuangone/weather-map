@@ -113,4 +113,26 @@ describe('weather grid texture encoding', () => {
     expect(pixel(2)[3]).toBe(0)
     expect(pixel(4)[2]).toBeGreaterThan(pixel(0)[2])
   })
+
+  it('uses nearest filtering for waves so land noData alpha is not blended inland from ocean cells', () => {
+    const wavesGrid: ScalarWeatherGrid = {
+      meta: {
+        ...grid.meta,
+        variable: 'waves',
+        unit: 'm',
+        nx: 3,
+        ny: 2,
+        west: 120,
+        east: 126,
+        south: 10,
+        north: 14,
+      },
+      data: [0.4, -9999, 0.9, 1.2, -9999, 2.8],
+    }
+
+    const texture = createScalarDataTexture(wavesGrid)
+
+    expect(texture.minFilter).toBe(THREE.NearestFilter)
+    expect(texture.magFilter).toBe(THREE.NearestFilter)
+  })
 })

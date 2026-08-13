@@ -134,6 +134,7 @@ export class ScalarFieldLayer extends BaseWeatherLayer {
     this.mesh.material.uniforms.uColorCurve.value = visualRange.colorCurve
     this.mesh.material.uniforms.uNoData.value = grid.meta.noData
     this.mesh.material.uniforms.uLayerAlpha.value = ramp.fieldAlpha
+    this.mesh.material.uniforms.uTextureSize.value.set(this.texture.image.width, this.texture.image.height)
     this.setMeshVisibility(this.visible)
     this.render()
   }
@@ -163,6 +164,8 @@ export class ScalarFieldLayer extends BaseWeatherLayer {
       localContrast: number
       colorCurve: number
       layerAlpha: number
+      textureWidth: number
+      textureHeight: number
     }
     planes: Array<{ visible: boolean; x: number; y: number; width: number; height: number }>
   } {
@@ -189,6 +192,8 @@ export class ScalarFieldLayer extends BaseWeatherLayer {
         localContrast: this.mesh.material.uniforms.uLocalContrast.value as number,
         colorCurve: this.mesh.material.uniforms.uColorCurve.value as number,
         layerAlpha: this.mesh.material.uniforms.uLayerAlpha.value as number,
+        textureWidth: (this.mesh.material.uniforms.uTextureSize.value as THREE.Vector2).x,
+        textureHeight: (this.mesh.material.uniforms.uTextureSize.value as THREE.Vector2).y,
       },
       planes: this.meshes.map((mesh) => ({
         visible: mesh.visible,
@@ -220,6 +225,7 @@ export class ScalarFieldLayer extends BaseWeatherLayer {
         uNoData: { value: -9999 },
         uLayerAlpha: { value: ramp.fieldAlpha },
         uTime: { value: 0 },
+        uTextureSize: { value: new THREE.Vector2(1, 1) },
       },
     })
   }

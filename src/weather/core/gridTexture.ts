@@ -54,8 +54,8 @@ function createDataTexture(data: ArrayLike<number>, meta: WeatherGridMeta): THRE
   texture.needsUpdate = true
   texture.flipY = false
   texture.unpackAlignment = 1
-  texture.minFilter = THREE.LinearFilter
-  texture.magFilter = THREE.LinearFilter
+  texture.minFilter = meta.variable === 'waves' ? THREE.NearestFilter : THREE.LinearFilter
+  texture.magFilter = meta.variable === 'waves' ? THREE.NearestFilter : THREE.LinearFilter
   texture.wrapS = THREE.ClampToEdgeWrapping
   texture.wrapT = THREE.ClampToEdgeWrapping
   return texture

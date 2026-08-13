@@ -75,6 +75,8 @@ describe('weather color ramps', () => {
     expect(waveFieldFragmentShader).toContain('float swell')
     expect(waveFieldFragmentShader).toContain('float chop')
     expect(waveFieldFragmentShader).toContain('float crest')
+    expect(waveFieldFragmentShader).toContain('nearestAlpha(sampleUv) < 0.5')
+    expect(waveFieldFragmentShader).toContain('uniform vec2 uTextureSize')
     expect(waveFieldFragmentShader).toContain('lowFade * (0.58 + 0.40')
     expect(waveFieldFragmentShader).toContain('vec3(0.00, 0.34, 0.48)')
     expect(waveFieldFragmentShader).toContain('vec3(0.98, 0.98, 0.92)')

@@ -77,7 +77,9 @@ function clamp(value: number, min: number, max: number): number {
 function isUnavailableWaveSample(sample: LayerSample): boolean {
   return (
     !Number.isFinite(sample.value) ||
+    sample.isSynthetic === true ||
     sample.unavailable === true ||
+    sample.dataSource === 'synthetic' ||
     sample.dataSource === 'unavailable' ||
     /unavailable|暂无|noData/i.test(sample.formatted)
   )
@@ -85,10 +87,9 @@ function isUnavailableWaveSample(sample: LayerSample): boolean {
 
 function isFallbackWaveSample(sample: LayerSample): boolean {
   return (
-    sample.isSynthetic === true ||
-    sample.dataSource === 'synthetic' ||
+    sample.dataSource === 'fallback' ||
     sample.dataSource === 'static-fallback' ||
-    /synthetic|fallback|备用/i.test(sample.formatted)
+    /fallback/i.test(sample.formatted)
   )
 }
 

@@ -199,6 +199,8 @@ describe('weather store region glue', () => {
     )
     expect(store.currentGrid?.meta.variable).toBe('waves')
     expect(store.currentGrid?.meta.level).toBe('surface')
+    expect(store.currentGrid?.meta.coverage).toBe('ocean')
+    expect(store.currentGrid?.meta.noDataSemantics).toBe('land-or-missing')
     expect(store.error).toBe('')
   })
 
@@ -213,6 +215,8 @@ describe('weather store region glue', () => {
     await store.loadActiveGrid()
 
     expect(store.currentGrid?.meta.dataSource).toBe('fallback')
+    expect(store.currentGrid?.meta.coverage).toBe('ocean')
+    expect(store.currentGrid?.meta.noDataSemantics).toBe('land-or-missing')
     expect(store.error).toBe('海浪数据为备用预报')
   })
 

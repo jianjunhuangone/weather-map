@@ -99,8 +99,9 @@ export const useWeatherStore = defineStore('weather', {
           forecastTime: this.forecastTime,
         })
         if (requestId !== this.gridRequestId) return
-        this.currentGrid = grid
-        this.error = getGridStatusMessage(grid)
+        const normalizedGrid = normalizeGridRuntimeContract(grid)
+        this.currentGrid = normalizedGrid
+        this.error = getGridStatusMessage(normalizedGrid)
       } catch (error) {
         if (requestId !== this.gridRequestId) return
         this.error = error instanceof Error ? error.message : '天气数据暂时不可用'
@@ -295,6 +296,18 @@ function hasTrustedPointTemperature(point: PointWeather): boolean {
   if (point.dataSource === 'forecast-api') return true
 
   return point.isSynthetic === false && point.dataSource !== 'synthetic' && point.dataSource !== 'unavailable'
+}
+
+function normalizeGridRuntimeContract(grid: WeatherGrid): WeatherGrid {
+  if (grid.meta.variable !== 'waves') return grid
+  return {
+    ...grid,
+    meta: {
+      ...grid.meta,
+      coverage: 'ocean',
+      noDataSemantics: 'land-or-missing',
+    },
+  }
 }
 
 function getGridStatusMessage(grid: WeatherGrid): string {

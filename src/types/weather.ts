@@ -127,6 +127,10 @@ export interface WeatherGridMeta {
   createdAt: string
   expiresAt: string
   noData: number
+  /** Coverage contract for renderers/samplers. Waves are ocean-only; land cells must remain noData. */
+  coverage?: 'global' | 'regional' | 'ocean'
+  /** Meaning of noData. Waves use land-or-missing so land must not be rendered or sampled as zero. */
+  noDataSemantics?: 'missing' | 'land-or-missing'
   /** Source of the grid overlay. Samples taken from this grid inherit this source context. */
   dataSource?: WeatherDataSource
   /** True only for generated emergency/demo grids. UI should not present it as live forecast data. */
